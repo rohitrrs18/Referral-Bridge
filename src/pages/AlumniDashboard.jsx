@@ -336,19 +336,36 @@ export default function AlumniDashboard() {
 
   return (
     <div className="dashboard-layout">
-      
+
       {/* Mobile Toggle */}
-      <button className="mobile-dashboard-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+      <button
+        className="mobile-dashboard-toggle"
+        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+        aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+      >
         <i className={`fas fa-${mobileMenuOpen ? 'times' : 'bars'}`}></i>
       </button>
 
-      {mobileMenuOpen && <div className="sidebar-overlay active" onClick={() => setMobileMenuOpen(false)} />}
+      {mobileMenuOpen && (
+        <div className="sidebar-overlay active" onClick={() => setMobileMenuOpen(false)} />
+      )}
 
       {/* ================= Sidebar ================= */}
       <aside className={`sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
         <div className="sidebar-brand">
-          <img src="/logo.png" alt="Logo" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+          <img
+            src="/logo.png"
+            alt="Logo"
+            onError={(e) => { e.currentTarget.style.display = 'none' }}
+          />
           <span>ReferralBridge</span>
+          <button
+            className="sidebar-close"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close menu"
+          >
+            <i className="fas fa-times"></i>
+          </button>
         </div>
 
         <div className="sidebar-profile">
@@ -393,8 +410,8 @@ export default function AlumniDashboard() {
       {/* ================= Main Content ================= */}
       <main className="dashboard-main">
         <div className="dashboard-content">
-          
-          {/* Welcome Banner - White with Blue Corner Gradient */}
+
+          {/* Welcome Banner */}
           <div className="welcome-banner">
             <div className="welcome-text">
               <div className="welcome-tags">
@@ -408,7 +425,7 @@ export default function AlumniDashboard() {
               <h2>Welcome, {profile?.first_name || 'Alumni'}! 👋</h2>
               <p>Post jobs and help students launch their careers through referrals.</p>
             </div>
-            
+
             <div className="welcome-stats">
               <div className="stat-item" onClick={() => setActiveTab('jobs')}>
                 <div className="stat-number">{myJobs.length}</div>
@@ -540,7 +557,7 @@ export default function AlumniDashboard() {
                         </span>
                       </div>
                       <p className="job-description">{job.job_description}</p>
-                      <div className="job-actions" style={{ borderTop: '1px solid #f1f5f9', paddingTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div className="job-actions" style={{ borderTop: '1px solid #f1f5f9', paddingTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                         <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Posted on {new Date(job.created_at).toLocaleDateString()}</span>
                         <button onClick={() => handleDeleteJob(job.id)} className="btn btn-danger btn-sm">
                           <i className="fas fa-trash"></i> Delete
@@ -581,14 +598,14 @@ export default function AlumniDashboard() {
                           {ref.status}
                         </span>
                       </div>
-                      
+
                       <div className="app-message-box">
                         <strong>Student Note:</strong>
                         <p>{ref.application_message}</p>
                       </div>
 
                       {ref.status === 'pending' && (
-                        <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
+                        <div style={{ display: 'flex', gap: '10px', marginTop: '16px', flexWrap: 'wrap' }}>
                           <button onClick={() => handleReferralDecision(ref.id, 'approved')} className="btn btn-success">
                             <i className="fas fa-check"></i> Accept Referral
                           </button>
@@ -617,7 +634,7 @@ export default function AlumniDashboard() {
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <i className="fas fa-user-clock" style={{ color: '#f59e0b' }}></i> Pending Requests ({pendingRequests.length})
                 </h3>
-                
+
                 {pendingRequests.length === 0 ? (
                   <div className="empty-state">
                     <i className="fas fa-user-check" style={{ color: '#10b981' }}></i>
@@ -641,17 +658,17 @@ export default function AlumniDashboard() {
                               <div className="alumni-college"><i className="fas fa-user-graduate"></i> Student</div>
                             </div>
                           </div>
-                          
+
                           {student?.headline && (
                             <p className="alumni-bio" style={{ fontStyle: 'italic' }}>"{student.headline}"</p>
                           )}
-                          
+
                           {skills.length > 0 && (
                             <div className="alumni-skills">
                               {skills.map((s, i) => <span key={i} className="skill-pill">{String(s).trim()}</span>)}
                             </div>
                           )}
-                          
+
                           <div className="alumni-actions">
                             <button onClick={() => handleAcceptConnection(req.id, student)} className="btn btn-success btn-full">
                               <i className="fas fa-check"></i> Accept
@@ -672,7 +689,7 @@ export default function AlumniDashboard() {
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <i className="fas fa-user-friends" style={{ color: '#4361ee' }}></i> Connected Students ({acceptedConnections.length})
                 </h3>
-                
+
                 {acceptedConnections.length === 0 ? (
                   <div className="empty-state">
                     <i className="fas fa-comments"></i>
@@ -682,8 +699,8 @@ export default function AlumniDashboard() {
                 ) : (
                   <div className="alumni-grid">
                     {acceptedConnections.map((st) => (
-                      <div key={st.id} className="alumni-card" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <div className="alumni-card-header" style={{ marginBottom: 0 }}>
+                      <div key={st.id} className="alumni-card connected-row">
+                        <div className="alumni-card-header">
                           <div className="alumni-avatar" style={{ background: '#eef2ff', color: '#4361ee' }}>
                             {st?.first_name?.charAt(0) || 'S'}
                           </div>
@@ -712,8 +729,8 @@ export default function AlumniDashboard() {
               </div>
 
               {pendingRequests.length > 0 && (
-                <div style={{ background: '#fffbeb', border: '1px solid #fef3c7', borderRadius: '12px', padding: '16px 20px', marginBottom: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#92400e', fontSize: '0.92rem', fontWeight: 500 }}>
+                <div className="msg-alert">
+                  <div className="msg-alert-text">
                     <i className="fas fa-bell" style={{ color: '#f59e0b' }}></i>
                     You have <strong>{pendingRequests.length}</strong> new student connection request(s) waiting for your review.
                   </div>
@@ -724,7 +741,7 @@ export default function AlumniDashboard() {
               )}
 
               <div className="chat-layout">
-                <div className="chat-sidebar">
+                <div className={`chat-sidebar ${chatUser ? 'hide-on-mobile' : ''}`}>
                   <div className="chat-sidebar-header">Conversations</div>
                   <div className="chat-list">
                     {acceptedConnections.length === 0 ? (
@@ -742,10 +759,16 @@ export default function AlumniDashboard() {
                     )}
                   </div>
                 </div>
-                <div className="chat-thread">
+
+                <div className={`chat-thread ${!chatUser ? 'hide-on-mobile' : ''}`}>
                   {chatUser ? (
                     <>
-                      <div className="chat-thread-header">{chatUser.first_name} {chatUser.last_name}</div>
+                      <div className="chat-thread-header">
+                        <button className="chat-back-btn" onClick={() => setChatUser(null)} aria-label="Back to conversations">
+                          <i className="fas fa-arrow-left"></i>
+                        </button>
+                        <span>{chatUser.first_name} {chatUser.last_name}</span>
+                      </div>
                       <div className="chat-messages">
                         {messages.map((m) => {
                           const isMe = m.sender_id === user.id
@@ -818,101 +841,137 @@ export default function AlumniDashboard() {
 
       {/* ================= Scoped Styles ================= */}
       <style>{`
-        .dashboard-layout { display: flex; min-height: 100vh; background: #f8fafc; font-family: inherit; }
+        .dashboard-layout { display: flex; min-height: 100vh; min-height: 100dvh; background: #f8fafc; font-family: inherit; }
 
         /* ---------- Sidebar ---------- */
         .sidebar {
           width: 280px; background: #ffffff; border-right: 1px solid #e2e8f0;
-          display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 100; transition: transform 0.3s ease;
+          display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 100;
+          transition: transform 0.3s ease; overflow-y: auto; -webkit-overflow-scrolling: touch;
         }
-        .sidebar-brand { height: 72px; display: flex; align-items: center; gap: 12px; padding: 0 24px; border-bottom: 1px solid #e2e8f0; }
+        .sidebar-brand {
+          height: 72px; display: flex; align-items: center; gap: 12px; padding: 0 24px;
+          border-bottom: 1px solid #e2e8f0; flex-shrink: 0; position: sticky; top: 0;
+          background: #fff; z-index: 2;
+        }
         .sidebar-brand img { height: 32px; object-fit: contain; }
-        .sidebar-brand span { font-size: 1.15rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
-        .sidebar-profile { padding: 24px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #e2e8f0; }
-        .sidebar-avatar { width: 42px; height: 42px; border-radius: 12px; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
-        .sidebar-userinfo h4 { margin: 0; font-size: 0.95rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
-        .sidebar-userinfo p { margin: 2px 0 0; font-size: 0.78rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
-        .sidebar-nav { flex: 1; padding: 20px 16px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
-        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; background: transparent; border: none; color: #64748b; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: all 0.2s; width: 100%; text-align: left; }
+        .sidebar-brand span { font-size: 1.15rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; flex: 1; }
+        .sidebar-close {
+          display: none; width: 36px; height: 36px; border-radius: 8px; border: 1px solid #e2e8f0;
+          background: #fff; color: #64748b; font-size: 1rem; cursor: pointer;
+          align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .sidebar-close:hover { background: #f1f5f9; color: #0f172a; }
+
+        .sidebar-profile { padding: 24px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #e2e8f0; flex-shrink: 0; }
+        .sidebar-avatar { width: 42px; height: 42px; border-radius: 12px; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+        .sidebar-userinfo { min-width: 0; }
+        .sidebar-userinfo h4 { margin: 0; font-size: 0.95rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+        .sidebar-userinfo p { margin: 2px 0 0; font-size: 0.78rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+
+        .sidebar-nav { flex: 1; padding: 20px 16px; display: flex; flex-direction: column; gap: 4px; }
+        .nav-item {
+          display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px;
+          background: transparent; border: none; color: #64748b; font-size: 0.92rem; font-weight: 600;
+          cursor: pointer; transition: all 0.2s; width: 100%; text-align: left; font-family: inherit; min-height: 44px;
+        }
         .nav-item:hover { background: #f1f5f9; color: #0f172a; }
         .nav-item.active { background: #eef2ff; color: #4361ee; }
-        .nav-item i { font-size: 1.05rem; width: 20px; text-align: center; }
+        .nav-item i { font-size: 1.05rem; width: 20px; text-align: center; flex-shrink: 0; }
         .nav-badge { margin-left: auto; background: #ef4444; color: #fff; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
-        .sidebar-footer { padding: 20px; border-top: 1px solid #e2e8f0; }
-        .logout-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 16px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; color: #64748b; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; }
+
+        .sidebar-footer { padding: 20px; border-top: 1px solid #e2e8f0; flex-shrink: 0; }
+        .logout-btn {
+          display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 16px;
+          border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; color: #64748b;
+          font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; min-height: 44px;
+        }
         .logout-btn:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
 
         /* ---------- Main ---------- */
-        .dashboard-main { flex: 1; margin-left: 280px; padding: 32px 40px; min-width: 0; }
-        .dashboard-content { max-width: 1200px; margin: 0 auto; }
+        .dashboard-main { flex: 1; margin-left: 280px; padding: 32px 40px; min-width: 0; width: 100%; }
+        .dashboard-content { max-width: 1200px; margin: 0 auto; width: 100%; }
 
-        /* Welcome Banner - White with Blue Corner Gradient */
+        /* ---------- Welcome Banner ---------- */
         .welcome-banner {
           background: #ffffff;
           background-image: radial-gradient(circle at 100% 0%, #eff6ff 0%, transparent 60%);
-          border: 1px solid #e2e8f0;
-          border-radius: 20px; padding: 40px; display: flex; justify-content: space-between; align-items: center;
-          flex-wrap: wrap; gap: 30px; margin-bottom: 32px; color: #0f172a; position: relative; overflow: hidden;
+          border: 1px solid #e2e8f0; border-radius: 20px; padding: 40px;
+          display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+          gap: 30px; margin-bottom: 32px; color: #0f172a; position: relative; overflow: hidden;
           box-shadow: 0 4px 12px rgba(15,23,42,0.03);
         }
         .welcome-tags { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
         .welcome-badge { background: #eff6ff; color: #4361ee; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; border: 1px solid #bfdbfe; }
         .welcome-college { font-size: 0.85rem; color: #64748b; display: flex; align-items: center; gap: 6px; }
-        .welcome-text h2 { font-size: 1.85rem; font-weight: 800; margin: 0 0 8px; color: #0f172a; letter-spacing: -0.02em; }
+        .welcome-text h2 { font-size: 1.85rem; font-weight: 800; margin: 0 0 8px; color: #0f172a; letter-spacing: -0.02em; line-height: 1.2; }
         .welcome-text p { margin: 0; color: #475569; font-size: 0.96rem; max-width: 480px; }
-        
+
         .welcome-stats { display: flex; align-items: center; gap: 24px; background: #f8fafc; padding: 20px 32px; border-radius: 16px; border: 1px solid #e2e8f0; }
         .stat-item { text-align: center; cursor: pointer; transition: transform 0.2s; }
         .stat-item:hover { transform: translateY(-2px); }
         .stat-number { font-size: 1.6rem; font-weight: 800; line-height: 1.1; color: #0f172a; }
         .stat-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-top: 4px; font-weight: 600; }
-        .stat-divider { width: 1px; height: 40px; background: #e2e8f0; }
+        .stat-divider { width: 1px; height: 40px; background: #e2e8f0; flex-shrink: 0; }
 
-        /* Tabs */
-        .tabs-container { display: flex; gap: 8px; border-bottom: 1px solid #e2e8f0; margin-bottom: 28px; overflow-x: auto; padding-bottom: 1px; }
-        .tab-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; background: transparent; border: none; border-bottom: 2px solid transparent; color: #64748b; font-size: 0.92rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+        /* ---------- Tabs ---------- */
+        .tabs-container {
+          display: flex; gap: 8px; border-bottom: 1px solid #e2e8f0; margin-bottom: 28px;
+          overflow-x: auto; padding-bottom: 1px; scrollbar-width: none; -ms-overflow-style: none;
+        }
+        .tabs-container::-webkit-scrollbar { display: none; }
+        .tab-btn {
+          display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px;
+          background: transparent; border: none; border-bottom: 2px solid transparent; color: #64748b;
+          font-size: 0.92rem; font-weight: 600; font-family: inherit; cursor: pointer;
+          transition: all 0.2s; white-space: nowrap; flex-shrink: 0; min-height: 44px;
+        }
         .tab-btn:hover { color: #0f172a; }
         .tab-btn.active { color: #4361ee; border-bottom-color: #4361ee; }
         .tab-badge { background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; }
         .tab-btn.active .tab-badge { background: #eef2ff; color: #4361ee; }
 
-        /* Section Headers */
+        /* ---------- Section Headers ---------- */
         .section-header { margin-bottom: 24px; }
-        .section-header h2 { font-size: 1.4rem; font-weight: 800; color: #0f172a; margin: 0 0 4px; letter-spacing: -0.02em; }
+        .section-header h2 { font-size: 1.4rem; font-weight: 800; color: #0f172a; margin: 0 0 4px; letter-spacing: -0.02em; line-height: 1.25; }
         .section-header p { color: #64748b; font-size: 0.92rem; margin: 0; }
         .section-header.with-action { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
 
-        /* Empty State */
+        /* ---------- Empty State ---------- */
         .empty-state { text-align: center; padding: 64px 20px; background: #fff; border-radius: 16px; border: 1px dashed #cbd5e1; }
         .empty-state i { font-size: 2.5rem; color: #94a3b8; margin-bottom: 16px; }
         .empty-state h3 { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin: 0 0 8px; }
         .empty-state p { color: #64748b; font-size: 0.9rem; margin: 0; }
 
-        /* Job & Alumni Grids */
+        /* ---------- Cards ---------- */
         .job-grid, .alumni-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
         .job-card, .alumni-card { background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; padding: 24px; display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s; }
         .job-card:hover, .alumni-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -10px rgba(15,23,42,0.1); }
-        
-        .job-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
-        .job-title { font-size: 1.15rem; font-weight: 700; color: #0f172a; margin: 0 0 4px; }
-        .job-company { font-size: 0.85rem; font-weight: 600; color: #4361ee; }
-        .job-description { font-size: 0.9rem; color: #475569; line-height: 1.6; margin-bottom: 16px; flex: 1; }
 
-        .alumni-card-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+        .job-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+        .job-title { font-size: 1.15rem; font-weight: 700; color: #0f172a; margin: 0 0 4px; word-break: break-word; }
+        .job-company { font-size: 0.85rem; font-weight: 600; color: #4361ee; }
+        .job-description { font-size: 0.9rem; color: #475569; line-height: 1.6; margin-bottom: 16px; flex: 1; word-break: break-word; }
+
+        .alumni-card-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; min-width: 0; }
         .alumni-avatar { width: 52px; height: 52px; border-radius: 50%; background: #eef2ff; color: #4361ee; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 700; flex-shrink: 0; }
-        .alumni-card-header h4 { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin: 0 0 2px; }
+        .alumni-card-header h4 { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin: 0 0 2px; word-break: break-word; }
         .alumni-role { color: #475569; font-weight: 600; font-size: 0.85rem; }
         .alumni-college { color: #64748b; font-size: 0.78rem; margin-top: 4px; }
         .alumni-college i { margin-right: 4px; color: #4361ee; }
         .alumni-bio { font-size: 0.88rem; color: #4b5563; line-height: 1.5; margin-bottom: 16px; flex: 1; }
         .alumni-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
         .skill-pill { background: #f1f5f9; color: #334155; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
-        .alumni-actions { display: flex; gap: 10px; margin-top: auto; }
+        .alumni-actions { display: flex; gap: 10px; margin-top: auto; flex-wrap: wrap; }
 
-        /* Applications */
+        /* Connected student row */
+        .connected-row { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+        .connected-row .alumni-card-header { margin-bottom: 0; }
+
+        /* ---------- Applications ---------- */
         .applications-list { display: flex; flex-direction: column; gap: 16px; }
         .application-card { background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; padding: 24px; }
-        .application-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+        .application-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
         .application-header h3 { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin: 0 0 4px; }
         .app-company { color: #475569; font-weight: 500; font-size: 0.95rem; }
         .app-meta { color: #64748b; font-size: 0.85rem; margin-top: 4px; }
@@ -920,9 +979,14 @@ export default function AlumniDashboard() {
         .app-message-box strong { font-size: 0.85rem; color: #1f2937; display: block; margin-bottom: 6px; }
         .app-message-box p { margin: 0; font-size: 0.9rem; color: #475569; line-height: 1.5; }
 
-        /* Buttons */
-        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; font-size: 0.88rem; font-weight: 600; font-family: inherit; border-radius: 10px; border: 1px solid transparent; cursor: pointer; transition: all 0.2s; text-decoration: none; }
-        .btn-sm { padding: 8px 14px; font-size: 0.85rem; }
+        /* ---------- Buttons ---------- */
+        .btn {
+          display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+          padding: 10px 18px; font-size: 0.88rem; font-weight: 600; font-family: inherit;
+          border-radius: 10px; border: 1px solid transparent; cursor: pointer; transition: all 0.2s;
+          text-decoration: none; min-height: 40px; white-space: nowrap;
+        }
+        .btn-sm { padding: 8px 14px; font-size: 0.85rem; min-height: 36px; }
         .btn-full { width: 100%; }
         .btn-primary { background: #4361ee; color: #fff; box-shadow: 0 4px 12px -4px rgba(67,97,238,0.4); }
         .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 16px -4px rgba(67,97,238,0.5); }
@@ -934,39 +998,48 @@ export default function AlumniDashboard() {
         .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        /* Badges */
-        .badge { display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; text-transform: capitalize; letter-spacing: 0.02em; }
+        /* ---------- Badges ---------- */
+        .badge { display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; text-transform: capitalize; letter-spacing: 0.02em; white-space: nowrap; }
         .badge-blue { background: #e0e7ff; color: #4338ca; }
         .badge-green { background: #dcfce7; color: #15803d; }
         .badge-red { background: #fee2e2; color: #b91c1c; }
         .badge-orange { background: #ffedd5; color: #c2410c; }
 
-        /* Messages */
+        /* ---------- Messages alert ---------- */
+        .msg-alert {
+          background: #fffbeb; border: 1px solid #fef3c7; border-radius: 12px; padding: 16px 20px;
+          margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;
+          flex-wrap: wrap; gap: 12px;
+        }
+        .msg-alert-text { display: flex; align-items: center; gap: 10px; color: #92400e; font-size: 0.92rem; font-weight: 500; flex-wrap: wrap; }
+
+        /* ---------- Chat ---------- */
         .chat-layout { display: flex; height: 600px; background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; }
-        .chat-sidebar { width: 320px; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; background: #f8fafc; }
+        .chat-sidebar { width: 320px; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; background: #f8fafc; flex-shrink: 0; }
         .chat-sidebar-header { padding: 20px; border-bottom: 1px solid #e2e8f0; font-weight: 700; color: #0f172a; background: #fff; }
         .chat-list { flex: 1; overflow-y: auto; padding: 8px; }
-        .chat-user-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; cursor: pointer; transition: background 0.2s; }
+        .chat-user-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; cursor: pointer; transition: background 0.2s; min-height: 44px; }
         .chat-user-item:hover { background: #f1f5f9; }
         .chat-user-item.active { background: #eef2ff; }
-        .chat-avatar { width: 40px; height: 40px; border-radius: 50%; background: #4361ee; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; }
+        .chat-avatar { width: 40px; height: 40px; border-radius: 50%; background: #4361ee; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; flex-shrink: 0; }
         .chat-name { font-weight: 600; font-size: 0.9rem; color: #0f172a; }
         .chat-company { font-size: 0.75rem; color: #64748b; }
         .chat-empty { padding: 20px; text-align: center; font-size: 0.85rem; color: #64748b; }
-        
-        .chat-thread { flex: 1; display: flex; flex-direction: column; background: #fff; }
-        .chat-thread-header { padding: 20px; border-bottom: 1px solid #e2e8f0; font-weight: 700; color: #0f172a; }
+
+        .chat-thread { flex: 1; display: flex; flex-direction: column; background: #fff; min-width: 0; }
+        .chat-thread-header { padding: 20px; border-bottom: 1px solid #e2e8f0; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 12px; }
+        .chat-back-btn { display: none; width: 36px; height: 36px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; color: #0f172a; cursor: pointer; align-items: center; justify-content: center; flex-shrink: 0; }
         .chat-messages { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #f8fafc; }
-        .message-bubble { max-width: 70%; padding: 12px 16px; border-radius: 14px; font-size: 0.92rem; line-height: 1.5; }
+        .message-bubble { max-width: 70%; padding: 12px 16px; border-radius: 14px; font-size: 0.92rem; line-height: 1.5; word-break: break-word; }
         .message-bubble.sent { background: #4361ee; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
         .message-bubble.received { background: #fff; color: #0f172a; align-self: flex-start; border: 1px solid #e2e8f0; border-bottom-left-radius: 4px; }
         .chat-input-area { padding: 16px 20px; border-top: 1px solid #e2e8f0; display: flex; gap: 12px; background: #fff; }
-        .chat-input-area input { flex: 1; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-family: inherit; font-size: 0.92rem; }
+        .chat-input-area input { flex: 1; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-family: inherit; font-size: 0.92rem; min-width: 0; }
         .chat-input-area input:focus { outline: none; border-color: #4361ee; box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1); }
-        .chat-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 0.95rem; }
+        .chat-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 0.95rem; padding: 20px; text-align: center; }
 
-        /* Forms */
-        .profile-container { max-width: 750px; }
+        /* ---------- Forms ---------- */
+        .profile-container { max-width: 750px; width: 100%; }
         .profile-form { background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; padding: 32px; }
         .form-group { margin-bottom: 20px; }
         .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 8px; }
@@ -974,32 +1047,87 @@ export default function AlumniDashboard() {
         .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; background: #fff; border-color: #4361ee; box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1); }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
-        /* Mobile */
-        .mobile-dashboard-toggle { display: none; position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px; border-radius: 50%; background: #0f172a; color: #fff; border: none; font-size: 1.2rem; box-shadow: 0 8px 24px rgba(0,0,0,0.2); z-index: 200; cursor: pointer; }
+        /* ---------- Mobile Toggle & Overlay ---------- */
+        .mobile-dashboard-toggle {
+          display: none; position: fixed; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+          width: 56px; height: 56px; border-radius: 50%; background: #0f172a; color: #fff; border: none;
+          font-size: 1.2rem; box-shadow: 0 8px 24px rgba(0,0,0,0.2); z-index: 200; cursor: pointer;
+          align-items: center; justify-content: center;
+        }
         .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(2px); z-index: 99; }
 
+        /* ---------- TABLET (<=1024px) ---------- */
         @media (max-width: 1024px) {
-          .sidebar { transform: translateX(-100%); }
+          .sidebar { transform: translateX(-100%); box-shadow: 0 0 40px rgba(0,0,0,0.15); }
           .sidebar.mobile-open { transform: translateX(0); }
+          .sidebar-close { display: flex; }
           .dashboard-main { margin-left: 0; padding: 24px 20px; }
-          .mobile-dashboard-toggle { display: flex; align-items: center; justify-content: center; }
+          .mobile-dashboard-toggle { display: flex; }
           .sidebar-overlay { display: block; }
-          .welcome-banner { padding: 30px; }
-          .welcome-stats { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+          .welcome-banner { padding: 28px; }
+          .welcome-stats { width: 100%; justify-content: space-around; flex-wrap: wrap; gap: 16px; padding: 16px 20px; }
           .chat-sidebar { width: 260px; }
         }
 
+        /* ---------- PHONE (<=768px) ---------- */
         @media (max-width: 768px) {
-          .tabs-container { gap: 4px; }
-          .tab-btn { padding: 10px 14px; font-size: 0.85rem; }
-          .job-grid, .alumni-grid { grid-template-columns: 1fr; }
-          .welcome-stats { flex-direction: column; gap: 16px; }
-          .stat-divider { width: 80%; height: 1px; }
-          .chat-layout { flex-direction: column; height: 700px; }
-          .chat-sidebar { width: 100%; height: 200px; border-right: none; border-bottom: 1px solid #e2e8f0; }
-          .chat-list { display: flex; overflow-x: auto; overflow-y: hidden; padding: 10px; }
-          .chat-user-item { flex-direction: column; text-align: center; min-width: 100px; padding: 10px; }
-          .form-row { grid-template-columns: 1fr; }
+          .dashboard-main { padding: 20px 14px; }
+          .welcome-banner { padding: 24px 20px; gap: 20px; border-radius: 16px; margin-bottom: 24px; }
+          .welcome-text h2 { font-size: 1.5rem; }
+          .welcome-text p { font-size: 0.9rem; }
+
+          .welcome-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
+          .stat-divider { display: none; }
+          .stat-item { padding: 8px 4px; }
+          .stat-number { font-size: 1.35rem; }
+          .stat-label { font-size: 0.68rem; letter-spacing: 0.03em; }
+
+          .tabs-container { gap: 2px; margin-bottom: 20px; }
+          .tab-btn { padding: 10px 12px; font-size: 0.82rem; }
+          .tab-btn i { font-size: 0.9rem; }
+
+          .job-grid, .alumni-grid { grid-template-columns: 1fr; gap: 14px; }
+          .job-card, .alumni-card, .application-card, .profile-form { padding: 18px; border-radius: 14px; }
+
+          .section-header h2 { font-size: 1.2rem; }
+          .section-header.with-action { flex-direction: column; align-items: stretch; }
+          .section-header.with-action .btn { width: 100%; }
+
+          .connected-row { flex-direction: column; align-items: stretch; gap: 12px; }
+          .connected-row .btn { width: 100%; }
+
+          .form-row { grid-template-columns: 1fr; gap: 0; }
+
+          .chat-layout { flex-direction: column; height: 70vh; height: 70dvh; }
+          .chat-sidebar { width: 100%; height: auto; flex: 1; border-right: none; }
+          .chat-sidebar-header { display: none; }
+          .chat-list { display: block; overflow-y: auto; overflow-x: hidden; padding: 8px; }
+          .chat-user-item { flex-direction: row; text-align: left; min-width: 0; padding: 12px 14px; }
+          .chat-back-btn { display: flex; }
+
+          .chat-sidebar.hide-on-mobile { display: none; }
+          .chat-thread.hide-on-mobile { display: none; }
+
+          .chat-thread { height: 100%; }
+          .chat-messages { padding: 16px; }
+          .message-bubble { max-width: 82%; }
+          .chat-input-area { padding: 12px; }
+
+          .application-header { flex-direction: column; }
+          .application-card .btn-success,
+          .application-card .btn-danger { flex: 1; }
+
+          .empty-state { padding: 48px 16px; }
+        }
+
+        /* ---------- SMALL PHONE (<=380px) ---------- */
+        @media (max-width: 380px) {
+          .welcome-banner { padding: 20px 16px; }
+          .welcome-text h2 { font-size: 1.3rem; }
+          .tab-btn { padding: 8px 10px; font-size: 0.78rem; gap: 6px; }
+          .tab-btn i { display: none; }
+          .job-card, .alumni-card, .profile-form { padding: 14px; }
+          .chat-layout { height: 75dvh; }
         }
       `}</style>
     </div>

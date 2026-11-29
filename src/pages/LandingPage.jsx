@@ -135,10 +135,8 @@ export default function LandingPage() {
 
         <div className="hero-inner">
           <Reveal>
-            <span className="hero-pill">
-              <span className="pill-dot" />
-              Featured at Innovate India Hackathon 2026
-            </span>
+            
+            
           </Reveal>
 
           <Reveal delay={80}>
@@ -335,6 +333,7 @@ export default function LandingPage() {
           color: #111827;
           overflow-x: hidden;
           font-family: inherit;
+          -webkit-text-size-adjust: 100%;
         }
 
         /* ---------- Hero ---------- */
@@ -344,6 +343,7 @@ export default function LandingPage() {
           align-items: center;
           justify-content: center;
           min-height: 92vh;
+          min-height: 92dvh;
           padding: 128px 20px 96px;
           overflow: hidden;
           background:
@@ -377,7 +377,8 @@ export default function LandingPage() {
         }
         .hero-inner {
           position: relative; z-index: 2;
-          max-width: 880px; text-align: center;
+          max-width: 880px; width: 100%;
+          text-align: center;
           display: flex; flex-direction: column; align-items: center;
         }
         .hero-pill {
@@ -389,25 +390,30 @@ export default function LandingPage() {
           border: 1px solid #e0e7ff;
           box-shadow: 0 4px 14px -6px rgba(67,97,238,.25);
           margin-bottom: 22px;
+          max-width: 100%;
+          text-align: left;
+          line-height: 1.4;
         }
         .pill-dot {
           width: 6px; height: 6px; border-radius: 50%;
           background: #10b981;
           box-shadow: 0 0 0 3px rgba(16,185,129,.15);
+          flex-shrink: 0;
         }
         .hero-title {
-          font-size: clamp(2.5rem, 6vw, 4.4rem);
+          font-size: clamp(2.25rem, 7vw, 4.4rem);
           font-weight: 800; line-height: 1.05;
           letter-spacing: -.035em;
           color: #0f172a;
           margin: 0 0 22px;
+          word-break: break-word;
         }
         .gradient-text {
           background: linear-gradient(100deg, #4361ee 0%, #7209b7 55%, #b5179e 100%);
           -webkit-background-clip: text; background-clip: text; color: transparent;
         }
         .hero-description {
-          font-size: clamp(1rem, 1.5vw, 1.14rem);
+          font-size: clamp(.96rem, 1.6vw, 1.14rem);
           color: #4b5563; max-width: 620px;
           line-height: 1.7; margin: 0 0 34px;
         }
@@ -415,13 +421,22 @@ export default function LandingPage() {
 
         .hero-buttons {
           display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+          width: 100%;
         }
         .btn {
-          display: inline-flex; align-items: center; gap: 8px;
+          display: inline-flex; align-items: center; justify-content: center; gap: 8px;
           padding: 13px 24px; font-weight: 600; font-size: .92rem;
           border-radius: 11px; text-decoration: none;
           transition: all .25s cubic-bezier(.4,0,.2,1);
           border: 1px solid transparent;
+          min-height: 48px;
+          white-space: nowrap;
+          font-family: inherit;
+          cursor: pointer;
+        }
+        .btn:focus-visible {
+          outline: 3px solid rgba(67,97,238,.35);
+          outline-offset: 2px;
         }
         .btn-primary {
           background: linear-gradient(100deg, #4361ee, #7209b7);
@@ -451,12 +466,14 @@ export default function LandingPage() {
           backdrop-filter: blur(10px);
           border: 1px solid #e5e7eb;
           box-shadow: 0 20px 50px -28px rgba(15,23,42,.25);
+          max-width: 100%;
         }
         .hero-stat { text-align: center; min-width: 100px; }
         .hero-stat-value {
           font-size: 1.85rem; font-weight: 800;
           color: #0f172a; letter-spacing: -.03em;
           font-variant-numeric: tabular-nums;
+          line-height: 1.1;
         }
         .hero-stat-suffix { font-size: 1rem; color: #4361ee; margin-left: 1px; }
         .hero-stat-label {
@@ -464,12 +481,14 @@ export default function LandingPage() {
           text-transform: uppercase; letter-spacing: .1em;
           margin-top: 4px; font-weight: 600;
         }
-        .hero-stat-divider { width: 1px; height: 42px; background: #e5e7eb; }
+        .hero-stat-divider { width: 1px; height: 42px; background: #e5e7eb; flex-shrink: 0; }
 
         .hero-tagline {
-          display: inline-flex; align-items: center; gap: 8px;
+          display: inline-flex; align-items: center; justify-content: center; gap: 8px;
           margin-top: 28px;
           font-size: .82rem; color: #6b7280;
+          flex-wrap: wrap;
+          text-align: center;
         }
         .hero-tagline i { color: #10b981; font-size: .75rem; }
 
@@ -480,13 +499,13 @@ export default function LandingPage() {
           border-top: 1px solid #f3f4f6;
           border-bottom: 1px solid #f3f4f6;
         }
-        .section-inner { max-width: 1180px; margin: 0 auto; }
+        .section-inner { max-width: 1180px; margin: 0 auto; width: 100%; }
         .section-head {
           text-align: center; max-width: 680px;
           margin: 0 auto 56px;
         }
         .section-head h2 {
-          font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+          font-size: clamp(1.6rem, 4vw, 2.35rem);
           font-weight: 800; letter-spacing: -.025em;
           margin: 16px 0 14px; color: #0f172a;
           line-height: 1.2;
@@ -521,6 +540,7 @@ export default function LandingPage() {
           transition: transform .3s cubic-bezier(.4,0,.2,1),
                       box-shadow .3s, border-color .3s;
           height: 100%;
+          min-width: 0;
         }
         .card:hover {
           transform: translateY(-4px);
@@ -531,10 +551,12 @@ export default function LandingPage() {
           font-size: 1.04rem; font-weight: 650;
           margin: 0 0 8px; color: #0f172a;
           letter-spacing: -.01em;
+          word-break: break-word;
         }
         .card p {
           color: #6b7280; font-size: .9rem;
           line-height: 1.6; margin: 0;
+          word-break: break-word;
         }
         .problem-card:hover { border-color: #fecaca; }
 
@@ -543,6 +565,7 @@ export default function LandingPage() {
           border-radius: 12px;
           display: inline-flex; align-items: center; justify-content: center;
           font-size: 1.05rem; margin-bottom: 18px;
+          flex-shrink: 0;
         }
         .icon-red { background: #fef2f2; color: #dc2626; }
 
@@ -557,6 +580,7 @@ export default function LandingPage() {
           color: #1e1b4b;
           font-size: .95rem; font-weight: 500;
           line-height: 1.5;
+          flex-wrap: wrap;
         }
         .insight-icon { color: #4361ee; flex-shrink: 0; font-size: 1rem; }
 
@@ -584,13 +608,15 @@ export default function LandingPage() {
           flex-wrap: wrap;
         }
         .trust-head h3 {
-          font-size: 1.5rem; font-weight: 800;
+          font-size: clamp(1.15rem, 2.5vw, 1.5rem); font-weight: 800;
           color: #ffffff; margin: 0 0 6px;
           letter-spacing: -.02em;
+          word-break: break-word;
         }
         .trust-head p {
           color: rgba(255,255,255,.8);
           font-size: .92rem; margin: 0;
+          line-height: 1.5;
         }
         .trust-badge {
           display: inline-flex; align-items: center; gap: 6px;
@@ -619,6 +645,7 @@ export default function LandingPage() {
           color: #ffffff;
           font-size: .82rem; font-weight: 600;
           transition: background .25s, transform .25s;
+          word-break: break-word;
         }
         .trust-signal:hover {
           background: rgba(255,255,255,.2);
@@ -642,6 +669,8 @@ export default function LandingPage() {
           box-shadow: 0 1px 2px rgba(15,23,42,.04);
           transition: transform .3s cubic-bezier(.4,0,.2,1),
                       box-shadow .3s, border-color .3s;
+          height: 100%;
+          min-width: 0;
         }
         .step-card:hover {
           transform: translateY(-4px);
@@ -679,29 +708,76 @@ export default function LandingPage() {
         .step-card h4 {
           font-size: .98rem; font-weight: 650;
           margin: 0 0 8px; color: #0f172a;
+          word-break: break-word;
         }
         .step-card p {
           font-size: .85rem; color: #6b7280;
           line-height: 1.55; margin: 0;
+          word-break: break-word;
         }
 
-        /* ---------- Responsive ---------- */
+        /* ---------- TABLET (<= 900px) ---------- */
+        @media (max-width: 900px) {
+          .grid-4 { grid-template-columns: repeat(2, 1fr); }
+          .grid-3 { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* ---------- PHONE (<= 720px) ---------- */
         @media (max-width: 720px) {
           .hero { min-height: auto; padding: 108px 18px 72px; }
           .hero-stats {
             flex-direction: column;
-            gap: 22px;
-            padding: 26px 28px;
+            gap: 18px;
+            padding: 24px 22px;
             width: 100%;
             max-width: 380px;
+            margin-top: 48px;
           }
           .hero-stat-divider { width: 60%; height: 1px; }
-          .hero-tagline { font-size: .76rem; text-align: center; }
+          .hero-stat-value { font-size: 1.65rem; }
+          .hero-tagline { font-size: .76rem; }
+          .hero-buttons { flex-direction: column; align-items: stretch; max-width: 320px; }
+          .hero-buttons .btn { width: 100%; }
+          .hero-title { margin-bottom: 18px; }
+          .hero-description { margin-bottom: 28px; }
+
           .section { padding: 72px 18px; }
           .section-head { margin-bottom: 42px; }
-          .trust-banner { padding: 32px 22px; }
-          .trust-head { flex-direction: column; align-items: flex-start; }
-          .card { padding: 24px; }
+          .section-head h2 { margin: 14px 0 12px; }
+
+          .grid-4, .grid-3 { grid-template-columns: 1fr; gap: 14px; }
+          .card { padding: 22px; }
+
+          .trust-banner { padding: 28px 20px; margin-bottom: 32px; border-radius: 18px; }
+          .trust-head { flex-direction: column; align-items: flex-start; gap: 14px; }
+          .trust-signals { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+          .trust-signal { padding: 16px 10px; font-size: .76rem; }
+
+          .insight-bar { padding: 18px 20px; font-size: .88rem; }
+
+          .steps-row { grid-template-columns: 1fr; gap: 14px; }
+          .step-card { padding: 26px 20px 22px; }
+        }
+
+        /* ---------- SMALL PHONE (<= 420px) ---------- */
+        @media (max-width: 420px) {
+          .hero { padding: 96px 14px 60px; }
+          .hero-pill { font-size: .68rem; padding: 6px 12px; }
+          .hero-stats { padding: 20px 16px; gap: 14px; }
+          .hero-stat-value { font-size: 1.5rem; }
+          .hero-stat-label { font-size: .66rem; letter-spacing: .08em; }
+          .section { padding: 60px 14px; }
+          .card { padding: 20px; border-radius: 14px; }
+          .trust-banner { padding: 24px 16px; }
+          .trust-signals { grid-template-columns: 1fr; }
+          .insight-bar { font-size: .84rem; padding: 16px; }
+          .step-card { padding: 24px 16px 20px; }
+          .btn { padding: 12px 20px; font-size: .88rem; }
+        }
+
+        /* ---------- Accessibility: reduced motion ---------- */
+        @media (prefers-reduced-motion: reduce) {
+          .btn, .card, .step-card, .trust-signal { transition: none !important; }
         }
       `}</style>
     </div>

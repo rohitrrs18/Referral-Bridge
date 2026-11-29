@@ -155,19 +155,32 @@ export default function AdminDashboard() {
 
   return (
     <div className="dashboard-layout">
-      
+
       {/* Mobile Toggle */}
-      <button className="mobile-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+      <button
+        className="mobile-toggle"
+        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+        aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+      >
         <i className={`fas fa-${mobileMenuOpen ? 'times' : 'bars'}`}></i>
       </button>
 
-      {mobileMenuOpen && <div className="sidebar-overlay" onClick={() => setMobileMenuOpen(false)} />}
+      {mobileMenuOpen && (
+        <div className="sidebar-overlay" onClick={() => setMobileMenuOpen(false)} />
+      )}
 
       {/* ================= Sidebar ================= */}
       <aside className={`sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
         <div className="sidebar-brand">
           <img src="/logo.png" alt="Logo" onError={(e) => { e.currentTarget.style.display = 'none' }} />
           <span>ReferralBridge</span>
+          <button
+            className="sidebar-close"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close menu"
+          >
+            <i className="fas fa-times"></i>
+          </button>
         </div>
 
         <div className="sidebar-profile">
@@ -224,7 +237,7 @@ export default function AdminDashboard() {
       {/* ================= Main Content ================= */}
       <main className="dashboard-main">
         <div className="dashboard-content">
-          
+
           {/* Header */}
           <header className="page-header">
             <div>
@@ -358,7 +371,7 @@ export default function AdminDashboard() {
                         </div>
                         <span className="badge badge-orange">Pending Review</span>
                       </div>
-                      
+
                       <div className="job-description">
                         <p>{job.job_description}</p>
                       </div>
@@ -407,6 +420,7 @@ export default function AdminDashboard() {
                 </div>
               ) : (
                 <div className="table-container">
+                  <div className="table-scroll-hint">Swipe to view more →</div>
                   <table>
                     <thead>
                       <tr>
@@ -451,12 +465,11 @@ export default function AdminDashboard() {
                                   <i className="fas fa-check"></i>
                                 </button>
                               )}
-                              
-                              {/* Changed Link to Button that opens the Modal */}
+
                               <button onClick={() => setSelectedProfile(u)} className="btn-icon btn-outline-light" title="View Profile">
                                 <i className="fas fa-eye"></i>
                               </button>
-                              
+
                               <button onClick={() => handleDeleteUser(u.id)} className="btn-icon btn-danger-light" title="Delete">
                                 <i className="fas fa-trash"></i>
                               </button>
@@ -478,7 +491,7 @@ export default function AdminDashboard() {
       {selectedProfile && (
         <div className="modal-overlay" onClick={() => setSelectedProfile(null)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setSelectedProfile(null)}>
+            <button className="modal-close" onClick={() => setSelectedProfile(null)} aria-label="Close">
               <i className="fas fa-times"></i>
             </button>
 
@@ -529,7 +542,7 @@ export default function AdminDashboard() {
                 <div className="modal-skills">
                   <label>Skills</label>
                   <div className="skills-list">
-                    {Array.isArray(selectedProfile.skills) 
+                    {Array.isArray(selectedProfile.skills)
                       ? selectedProfile.skills.map((skill, i) => <span key={i} className="skill-tag">{skill}</span>)
                       : selectedProfile.skills.split(',').map((skill, i) => <span key={i} className="skill-tag">{skill.trim()}</span>)
                     }
@@ -557,6 +570,7 @@ export default function AdminDashboard() {
         .dashboard-layout {
           display: flex;
           min-height: 100vh;
+          min-height: 100dvh;
           background: #f8fafc;
           font-family: inherit;
         }
@@ -572,6 +586,8 @@ export default function AdminDashboard() {
           inset: 0 auto 0 0;
           z-index: 100;
           transition: transform 0.3s ease;
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
         }
 
         .sidebar-brand {
@@ -581,6 +597,11 @@ export default function AdminDashboard() {
           gap: 12px;
           padding: 0 24px;
           border-bottom: 1px solid #e2e8f0;
+          flex-shrink: 0;
+          position: sticky;
+          top: 0;
+          background: #fff;
+          z-index: 2;
         }
         .sidebar-brand img { height: 32px; object-fit: contain; }
         .sidebar-brand span {
@@ -588,7 +609,23 @@ export default function AdminDashboard() {
           font-weight: 800;
           color: #0f172a;
           letter-spacing: -0.02em;
+          flex: 1;
         }
+        .sidebar-close {
+          display: none;
+          width: 36px;
+          height: 36px;
+          border-radius: 8px;
+          border: 1px solid #e2e8f0;
+          background: #fff;
+          color: #64748b;
+          font-size: 1rem;
+          cursor: pointer;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.2s;
+        }
+        .sidebar-close:hover { background: #f1f5f9; color: #0f172a; }
 
         .sidebar-profile {
           padding: 24px;
@@ -596,6 +633,7 @@ export default function AdminDashboard() {
           align-items: center;
           gap: 14px;
           border-bottom: 1px solid #e2e8f0;
+          flex-shrink: 0;
         }
         .admin-avatar {
           width: 42px; height: 42px;
@@ -604,6 +642,7 @@ export default function AdminDashboard() {
           color: #dc2626;
           display: flex; align-items: center; justify-content: center;
           font-size: 1.1rem;
+          flex-shrink: 0;
         }
         .sidebar-profile h4 { margin: 0; font-size: 0.95rem; font-weight: 700; color: #0f172a; }
         .sidebar-profile p { margin: 2px 0 0; font-size: 0.78rem; color: #64748b; }
@@ -614,7 +653,6 @@ export default function AdminDashboard() {
           display: flex;
           flex-direction: column;
           gap: 6px;
-          overflow-y: auto;
         }
         .nav-item {
           display: flex;
@@ -631,10 +669,12 @@ export default function AdminDashboard() {
           transition: all 0.2s;
           width: 100%;
           text-align: left;
+          font-family: inherit;
+          min-height: 44px;
         }
         .nav-item:hover { background: #f1f5f9; color: #0f172a; }
         .nav-item.active { background: #eef2ff; color: #4361ee; }
-        .nav-item i { font-size: 1.05rem; width: 20px; text-align: center; }
+        .nav-item i { font-size: 1.05rem; width: 20px; text-align: center; flex-shrink: 0; }
         .nav-badge {
           margin-left: auto;
           background: #ef4444;
@@ -649,6 +689,7 @@ export default function AdminDashboard() {
         .sidebar-footer {
           padding: 20px;
           border-top: 1px solid #e2e8f0;
+          flex-shrink: 0;
         }
         .logout-btn {
           display: flex;
@@ -664,6 +705,7 @@ export default function AdminDashboard() {
           font-family: inherit;
           cursor: pointer;
           transition: all 0.2s;
+          min-height: 44px;
         }
         .logout-btn:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
 
@@ -673,10 +715,12 @@ export default function AdminDashboard() {
           margin-left: 280px;
           padding: 32px 40px;
           min-width: 0;
+          width: 100%;
         }
         .dashboard-content {
           max-width: 1200px;
           margin: 0 auto;
+          width: 100%;
         }
 
         /* Header */
@@ -694,6 +738,7 @@ export default function AdminDashboard() {
           color: #0f172a;
           margin: 0 0 4px;
           letter-spacing: -0.025em;
+          line-height: 1.2;
         }
         .page-header p {
           color: #64748b;
@@ -704,6 +749,7 @@ export default function AdminDashboard() {
           display: flex;
           align-items: center;
           gap: 12px;
+          flex-wrap: wrap;
         }
         .status-pill {
           display: inline-flex;
@@ -716,11 +762,13 @@ export default function AdminDashboard() {
           color: #047857;
           font-size: 0.8rem;
           font-weight: 600;
+          white-space: nowrap;
         }
         .status-dot {
           width: 6px; height: 6px;
           border-radius: 50%;
           background: #10b981;
+          flex-shrink: 0;
         }
 
         /* Stats */
@@ -740,6 +788,7 @@ export default function AdminDashboard() {
           align-items: center;
           gap: 16px;
           transition: transform 0.2s, box-shadow 0.2s;
+          min-width: 0;
         }
         .stat-card:hover {
           transform: translateY(-2px);
@@ -756,7 +805,8 @@ export default function AdminDashboard() {
         .icon-blue { background: #eff6ff; color: #2563eb; }
         .icon-purple { background: #faf5ff; color: #7e22ce; }
         .icon-green { background: #f0fdf4; color: #16a34a; }
-        
+
+        .stat-data { min-width: 0; }
         .stat-value {
           font-size: 1.8rem;
           font-weight: 800;
@@ -779,7 +829,10 @@ export default function AdminDashboard() {
           margin-bottom: 28px;
           overflow-x: auto;
           padding-bottom: 1px;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
         }
+        .tabs-container::-webkit-scrollbar { display: none; }
         .tab-btn {
           display: inline-flex;
           align-items: center;
@@ -795,6 +848,8 @@ export default function AdminDashboard() {
           cursor: pointer;
           transition: all 0.2s;
           white-space: nowrap;
+          flex-shrink: 0;
+          min-height: 44px;
         }
         .tab-btn:hover { color: #0f172a; }
         .tab-btn.active {
@@ -822,6 +877,7 @@ export default function AdminDashboard() {
           font-weight: 700;
           color: #0f172a;
           margin: 0;
+          line-height: 1.3;
         }
 
         /* Empty State */
@@ -854,6 +910,7 @@ export default function AdminDashboard() {
           display: flex;
           flex-direction: column;
           overflow: hidden;
+          min-width: 0;
         }
         .card-header {
           padding: 20px;
@@ -861,6 +918,7 @@ export default function AdminDashboard() {
           align-items: center;
           gap: 14px;
           border-bottom: 1px solid #f1f5f9;
+          min-width: 0;
         }
         .avatar-circle {
           width: 48px; height: 48px;
@@ -869,10 +927,12 @@ export default function AdminDashboard() {
           color: #4361ee;
           display: flex; align-items: center; justify-content: center;
           font-weight: 700; font-size: 1.2rem;
+          flex-shrink: 0;
         }
-        .card-title h4 { margin: 0; font-size: 1.05rem; font-weight: 700; color: #0f172a; }
-        .card-title p { margin: 2px 0 0; font-size: 0.85rem; color: #64748b; }
-        
+        .card-title { min-width: 0; }
+        .card-title h4 { margin: 0; font-size: 1.05rem; font-weight: 700; color: #0f172a; word-break: break-word; }
+        .card-title p { margin: 2px 0 0; font-size: 0.85rem; color: #64748b; word-break: break-word; }
+
         .card-body {
           padding: 20px;
           display: flex;
@@ -883,6 +943,7 @@ export default function AdminDashboard() {
         .info-row {
           font-size: 0.88rem;
           color: #334155;
+          word-break: break-word;
         }
         .info-row span {
           color: #64748b;
@@ -896,6 +957,7 @@ export default function AdminDashboard() {
           border-top: 1px solid #f1f5f9;
           display: flex;
           gap: 10px;
+          flex-wrap: wrap;
         }
 
         /* Buttons */
@@ -913,16 +975,19 @@ export default function AdminDashboard() {
           cursor: pointer;
           transition: all 0.2s;
           text-decoration: none;
+          min-height: 40px;
+          white-space: nowrap;
         }
-        .btn-sm { padding: 8px 14px; font-size: 0.85rem; }
+        .btn-sm { padding: 8px 14px; font-size: 0.85rem; min-height: 36px; }
         .btn-success { background: #10b981; color: #fff; }
-        .btn-success:hover { background: #059669; }
+        .btn-success:hover:not(:disabled) { background: #059669; }
         .btn-danger { background: #ef4444; color: #fff; }
-        .btn-danger:hover { background: #dc2626; }
+        .btn-danger:hover:not(:disabled) { background: #dc2626; }
         .btn-outline { background: #fff; border-color: #cbd5e1; color: #0f172a; }
         .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
         .btn-primary { background: #4361ee; color: #fff; }
-        .btn-primary:hover { background: #3730a3; }
+        .btn-primary:hover:not(:disabled) { background: #3730a3; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
         /* Jobs List */
         .job-list {
@@ -936,6 +1001,7 @@ export default function AdminDashboard() {
           border: 1px solid #e2e8f0;
           padding: 24px;
           box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+          min-width: 0;
         }
         .job-header {
           display: flex;
@@ -943,18 +1009,20 @@ export default function AdminDashboard() {
           align-items: flex-start;
           gap: 20px;
           margin-bottom: 16px;
+          flex-wrap: wrap;
         }
-        .job-header h4 { margin: 0 0 4px; font-size: 1.2rem; font-weight: 700; color: #0f172a; }
+        .job-header h4 { margin: 0 0 4px; font-size: 1.2rem; font-weight: 700; color: #0f172a; word-break: break-word; }
         .company-name { color: #4361ee; font-weight: 600; font-size: 0.95rem; }
         .posted-by { font-size: 0.85rem; color: #64748b; margin-top: 4px; }
-        
+
         .job-description {
           color: #475569;
           font-size: 0.92rem;
           line-height: 1.6;
           margin-bottom: 16px;
+          word-break: break-word;
         }
-        
+
         .job-meta {
           display: flex;
           gap: 20px;
@@ -966,10 +1034,11 @@ export default function AdminDashboard() {
           margin-bottom: 20px;
         }
         .job-meta i { color: #4361ee; margin-right: 6px; }
-        
+
         .job-actions {
           display: flex;
           gap: 12px;
+          flex-wrap: wrap;
         }
 
         /* Toolbar & Search */
@@ -988,7 +1057,10 @@ export default function AdminDashboard() {
           padding: 4px;
           border-radius: 12px;
           border: 1px solid #e2e8f0;
+          overflow-x: auto;
+          scrollbar-width: none;
         }
+        .filter-group::-webkit-scrollbar { display: none; }
         .filter-btn {
           padding: 8px 16px;
           border: none;
@@ -1000,6 +1072,8 @@ export default function AdminDashboard() {
           cursor: pointer;
           transition: all 0.2s;
           font-family: inherit;
+          white-space: nowrap;
+          min-height: 36px;
         }
         .filter-btn:hover { color: #0f172a; }
         .filter-btn.active {
@@ -1028,6 +1102,7 @@ export default function AdminDashboard() {
           font-size: 0.9rem;
           font-family: inherit;
           transition: all 0.2s;
+          min-height: 40px;
         }
         .search-bar input:focus {
           outline: none;
@@ -1042,6 +1117,16 @@ export default function AdminDashboard() {
           border: 1px solid #e2e8f0;
           box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
           overflow: hidden;
+          position: relative;
+        }
+        .table-scroll-hint {
+          display: none;
+          padding: 8px 16px;
+          font-size: 0.72rem;
+          color: #94a3b8;
+          background: #f8fafc;
+          border-bottom: 1px solid #f1f5f9;
+          text-align: center;
         }
         table {
           width: 100%;
@@ -1057,6 +1142,7 @@ export default function AdminDashboard() {
           text-transform: uppercase;
           letter-spacing: 0.05em;
           border-bottom: 1px solid #e2e8f0;
+          white-space: nowrap;
         }
         td {
           padding: 16px 24px;
@@ -1074,6 +1160,7 @@ export default function AdminDashboard() {
           color: #4361ee;
           display: flex; align-items: center; justify-content: center;
           font-weight: 700; font-size: 0.95rem;
+          flex-shrink: 0;
         }
         .user-name { font-weight: 600; color: #0f172a; font-size: 0.92rem; }
         .user-handle { font-size: 0.8rem; color: #64748b; }
@@ -1087,6 +1174,7 @@ export default function AdminDashboard() {
           font-weight: 700;
           text-transform: capitalize;
           letter-spacing: 0.02em;
+          white-space: nowrap;
         }
         .badge-red { background: #fee2e2; color: #b91c1c; }
         .badge-green { background: #dcfce7; color: #15803d; }
@@ -1099,6 +1187,7 @@ export default function AdminDashboard() {
           gap: 6px;
           font-size: 0.85rem;
           font-weight: 600;
+          white-space: nowrap;
         }
         .status-text.success { color: #16a34a; }
         .status-text.info { color: #2563eb; }
@@ -1115,6 +1204,7 @@ export default function AdminDashboard() {
           transition: all 0.2s;
           font-size: 0.85rem;
           color: #64748b;
+          flex-shrink: 0;
         }
         .btn-success-light:hover { background: #dcfce7; color: #16a34a; }
         .btn-outline-light:hover { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
@@ -1132,16 +1222,18 @@ export default function AdminDashboard() {
           justify-content: center;
           padding: 20px;
           animation: fadeIn 0.2s ease;
+          overflow-y: auto;
         }
-        
+
         .modal-content {
           background: #ffffff;
           width: 100%;
           max-width: 560px;
+          max-height: calc(100dvh - 40px);
           border-radius: 20px;
           box-shadow: 0 24px 48px -12px rgba(0,0,0,0.2);
           position: relative;
-          overflow: hidden;
+          overflow-y: auto;
           animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
@@ -1170,6 +1262,7 @@ export default function AdminDashboard() {
           align-items: center;
           gap: 20px;
           border-bottom: 1px solid #f1f5f9;
+          min-width: 0;
         }
         .modal-avatar {
           width: 64px;
@@ -1184,8 +1277,9 @@ export default function AdminDashboard() {
           font-weight: 800;
           flex-shrink: 0;
         }
-        .modal-title h2 { margin: 0 0 4px; font-size: 1.4rem; font-weight: 800; color: #0f172a; }
-        .modal-title p { margin: 0; font-size: 0.9rem; color: #64748b; text-transform: capitalize; }
+        .modal-title { min-width: 0; }
+        .modal-title h2 { margin: 0 0 4px; font-size: 1.4rem; font-weight: 800; color: #0f172a; word-break: break-word; }
+        .modal-title p { margin: 0; font-size: 0.9rem; color: #64748b; text-transform: capitalize; word-break: break-word; }
 
         .modal-body { padding: 24px 32px; }
 
@@ -1208,7 +1302,7 @@ export default function AdminDashboard() {
 
         .modal-about { margin-bottom: 24px; }
         .modal-about label { display: block; font-size: 0.8rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
-        .modal-about p { margin: 0; font-size: 0.92rem; color: #475569; line-height: 1.6; }
+        .modal-about p { margin: 0; font-size: 0.92rem; color: #475569; line-height: 1.6; word-break: break-word; }
 
         .modal-skills label { display: block; font-size: 0.8rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
         .skills-list { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1228,16 +1322,18 @@ export default function AdminDashboard() {
           display: flex;
           justify-content: flex-end;
           gap: 12px;
+          flex-wrap: wrap;
         }
 
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-        /* Mobile */
+        /* Mobile Toggle */
         .mobile-toggle {
           display: none;
           position: fixed;
-          bottom: 24px; right: 24px;
+          right: 24px;
+          bottom: calc(24px + env(safe-area-inset-bottom, 0px));
           width: 56px; height: 56px;
           border-radius: 50%;
           background: #0f172a;
@@ -1247,6 +1343,8 @@ export default function AdminDashboard() {
           box-shadow: 0 8px 24px rgba(0,0,0,0.2);
           z-index: 200;
           cursor: pointer;
+          align-items: center;
+          justify-content: center;
         }
         .sidebar-overlay {
           display: none;
@@ -1257,26 +1355,77 @@ export default function AdminDashboard() {
           z-index: 99;
         }
 
+        /* ---------- TABLET (<=1024px) ---------- */
         @media (max-width: 1024px) {
-          .sidebar { transform: translateX(-100%); }
+          .sidebar { transform: translateX(-100%); box-shadow: 0 0 40px rgba(0,0,0,0.15); }
           .sidebar.mobile-open { transform: translateX(0); }
+          .sidebar-close { display: flex; }
           .dashboard-main { margin-left: 0; padding: 24px 20px; }
-          .mobile-toggle { display: flex; align-items: center; justify-content: center; }
+          .mobile-toggle { display: flex; }
           .sidebar-overlay { display: block; }
           .page-header { flex-direction: column; align-items: stretch; }
           .header-actions { justify-content: space-between; }
           .stats-grid { grid-template-columns: repeat(2, 1fr); }
         }
 
-        @media (max-width: 600px) {
-          .stats-grid { grid-template-columns: 1fr; }
-          .toolbar { flex-direction: column; align-items: stretch; }
-          .filter-group { overflow-x: auto; }
-          .filter-btn { flex: 1; text-align: center; }
+        /* ---------- PHONE (<=768px) ---------- */
+        @media (max-width: 768px) {
+          .dashboard-main { padding: 20px 14px; }
+          .page-header h1 { font-size: 1.45rem; }
+          .page-header p { font-size: 0.88rem; }
+          .header-actions { flex-direction: column; align-items: stretch; }
+          .header-actions .btn { width: 100%; }
+          .status-pill { justify-content: center; }
+
+          .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+          .stat-card { padding: 16px; gap: 12px; }
+          .stat-icon { width: 44px; height: 44px; font-size: 1.1rem; border-radius: 12px; }
+          .stat-value { font-size: 1.4rem; }
+          .stat-label { font-size: 0.75rem; }
+
+          .tabs-container { gap: 2px; margin-bottom: 20px; }
+          .tab-btn { padding: 10px 12px; font-size: 0.82rem; }
+          .tab-btn i { font-size: 0.9rem; }
+
+          .card-grid { grid-template-columns: 1fr; gap: 14px; }
+          .data-card, .job-card { padding: 0; }
+          .card-header, .card-body, .card-footer { padding: 16px; }
+          .job-card { padding: 18px; border-radius: 14px; }
+          .job-header h4 { font-size: 1.05rem; }
+          .job-actions .btn { flex: 1; }
+
+          .toolbar { flex-direction: column; align-items: stretch; gap: 12px; }
+          .filter-group { width: 100%; }
+          .filter-btn { flex: 1; text-align: center; padding: 8px 10px; font-size: 0.8rem; }
           .search-bar { width: 100%; }
-          .table-container { overflow-x: auto; }
-          table { min-width: 600px; }
-          .modal-info-grid { grid-template-columns: 1fr; }
+
+          .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+          .table-scroll-hint { display: block; }
+          table { min-width: 680px; }
+          th, td { padding: 12px 16px; }
+
+          .empty-state { padding: 48px 16px; }
+
+          /* Modal fits screen with internal scroll */
+          .modal-overlay { padding: 12px; align-items: flex-start; }
+          .modal-content { max-height: calc(100dvh - 24px); border-radius: 16px; }
+          .modal-header { padding: 24px 20px 16px; }
+          .modal-avatar { width: 52px; height: 52px; font-size: 1.3rem; }
+          .modal-title h2 { font-size: 1.2rem; }
+          .modal-body { padding: 20px; }
+          .modal-info-grid { grid-template-columns: 1fr; gap: 16px; margin-bottom: 20px; }
+          .modal-footer { padding: 16px 20px; }
+          .modal-footer .btn { flex: 1; }
+        }
+
+        /* ---------- SMALL PHONE (<=400px) ---------- */
+        @media (max-width: 400px) {
+          .stats-grid { grid-template-columns: 1fr; }
+          .tab-btn { padding: 8px 10px; font-size: 0.78rem; gap: 6px; }
+          .tab-btn i { display: none; }
+          .page-header h1 { font-size: 1.3rem; }
+          .data-card .card-footer { flex-direction: column; }
+          .data-card .card-footer .btn { width: 100%; }
         }
       `}</style>
     </div>
