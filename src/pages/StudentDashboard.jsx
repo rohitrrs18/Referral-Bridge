@@ -169,7 +169,6 @@ export default function StudentDashboard() {
       // 1. Fetch jobs
       const { data: jobsData, error: jobsError } = await supabase
         .from('job_postings')
-        // Remove the join to auth.users, just select everything
         .select('*') 
         // .eq('is_verified', true) // <-- UNCOMMENT THIS ONLY AFTER ADMIN VERIFIES JOBS
         .order('created_at', { ascending: false })
@@ -204,13 +203,25 @@ export default function StudentDashboard() {
 
   const fetchMyReferrals = async () => {
     try {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('referrals')
-        .select(`*, job:job_posting_id (job_title, company_name, location), alumni:alumni_id (first_name, last_name)`)
+        .select(`
+          *,
+          job:job_posting_id (id, job_title, company_name, location),
+          alumni:alumni_id (first_name, last_name)
+        `)
         .eq('student_id', user.id)
         .order('created_at', { ascending: false })
+        
+      if (error) {
+        console.error('Referral fetch error:', error)
+        toast.error('Failed to load applications.')
+        return
+      }
       if (data) setReferrals(data)
-    } catch (err) { console.error('Error fetching referrals:', err) }
+    } catch (err) { 
+      console.error('Error fetching referrals:', err) 
+    }
   }
 
   const fetchConnections = async () => {
@@ -607,8 +618,14 @@ export default function StudentDashboard() {
               ) : (
                 <div className="job-grid">
                   {filteredJobs.map((job) => {
-                    const hasApplied = referrals.some(r => r.job_posting_id === job.id)
+                    // Find if the student has applied for this specific job
+                    const myReferral = referrals.find(r => 
+                      String(r.job_posting_id) === String(job.id) || 
+                      String(r.job?.id) === String(job.id)
+                    )
+                    
                     const companyInitial = (job.company_name || 'C').charAt(0).toUpperCase()
+                    
                     return (
                       <div key={job.id} className="job-card">
                         <div className="job-header">
@@ -634,11 +651,21 @@ export default function StudentDashboard() {
                           {job.required_skills?.split(',').map((s, i) => <span key={i} className="skill-pill">{s.trim()}</span>)}
                         </div>
                         <div className="job-actions">
-                          {hasApplied ? (
-                            <button className="btn btn-success btn-full" disabled><i className="fas fa-check-circle"></i> Referral Applied</button>
-                          ) : (
+                          {!myReferral ? (
                             <button onClick={() => { setSelectedJob(job); setApplyModalOpen(true) }} className="btn btn-primary btn-full">
                               <i className="fas fa-paper-plane"></i> Apply for Referral
+                            </button>
+                          ) : myReferral.status === 'approved' ? (
+                            <button className="btn btn-success btn-full" disabled>
+                              <i className="fas fa-check-circle"></i> Accepted by Alumni
+                            </button>
+                          ) : myReferral.status === 'rejected' ? (
+                            <button className="btn btn-danger btn-full" disabled>
+                              <i className="fas fa-times-circle"></i> Rejected
+                            </button>
+                          ) : (
+                            <button className="btn btn-warning btn-full" disabled style={{ background: '#f59e0b', color: '#fff', border: 'none' }}>
+                              <i className="fas fa-clock"></i> Pending Review
                             </button>
                           )}
                         </div>
@@ -1482,10 +1509,12 @@ export default function StudentDashboard() {
         .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 16px -4px rgba(67, 97, 238, 0.5); }
         .btn-success { background: #10b981; color: #fff; }
         .btn-success:hover:not(:disabled) { background: #059669; }
+        .btn-danger { background: #ef4444; color: #fff; }
+        .btn-danger:hover:not(:disabled) { background: #dc2626; }
         .btn-secondary { background: #f1f5f9; color: #475569; }
         .btn-outline { background: #fff; border-color: #cbd5e1; color: #0f172a; }
         .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn:disabled { opacity: 0.85; cursor: not-allowed; }
 
         /* ==========================================================
            BADGES
