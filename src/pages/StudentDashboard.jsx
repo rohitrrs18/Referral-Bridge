@@ -201,24 +201,50 @@ export default function StudentDashboard() {
     }
   }
 
-  const fetchMyReferrals = async () => {
+    const fetchMyReferrals = async () => {
     try {
-      const { data, error } = await supabase
+      // 1. Fetch the referrals for this student WITHOUT joins
+      const { data: refs, error: refError } = await supabase
         .from('referrals')
-        .select(`
-          *,
-          job:job_posting_id (id, job_title, company_name, location),
-          alumni:alumni_id (first_name, last_name)
-        `)
+        .select('*')
         .eq('student_id', user.id)
         .order('created_at', { ascending: false })
-        
-      if (error) {
-        console.error('Referral fetch error:', error)
-        toast.error('Failed to load applications.')
+
+      if (refError) {
+        console.error('Referral fetch error:', refError)
+        toast.error('Failed to load applications. Please check your database.')
         return
       }
-      if (data) setReferrals(data)
+
+      if (!refs || refs.length === 0) {
+        setReferrals([])
+        return
+      }
+
+      // 2. Manually fetch the related jobs and alumni
+      const jobIds = [...new Set(refs.map(r => r.job_posting_id).filter(Boolean))]
+      const alumniIds = [...new Set(refs.map(r => r.alumni_id).filter(Boolean))]
+
+      let jobsData = []
+      if (jobIds.length > 0) {
+        const { data } = await supabase.from('job_postings').select('id, job_title, company_name, location').in('id', jobIds)
+        jobsData = data || []
+      }
+
+      let alumniData = []
+      if (alumniIds.length > 0) {
+        const { data } = await supabase.from('profiles').select('id, first_name, last_name').in('id', alumniIds)
+        alumniData = data || []
+      }
+
+      // 3. Stitch them together
+      const mappedReferrals = refs.map(ref => ({
+        ...ref,
+        job: jobsData.find(j => String(j.id) === String(ref.job_posting_id)) || null,
+        alumni: alumniData.find(a => String(a.id) === String(ref.alumni_id)) || null
+      }))
+
+      setReferrals(mappedReferrals)
     } catch (err) { 
       console.error('Error fetching referrals:', err) 
     }
