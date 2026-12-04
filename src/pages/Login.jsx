@@ -69,11 +69,11 @@ export default function Login() {
 
           <form onSubmit={handleSubmit}>
             <div className="form-group">
-              <label htmlFor="email">Email or Username</label>
+              <label htmlFor="email">Email</label>
               <input
                 id="email"
                 type="text"
-                placeholder="Enter your email or username (e.g. admin)"
+                placeholder="Enter your email(e.g. admin@gmail.com)"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
