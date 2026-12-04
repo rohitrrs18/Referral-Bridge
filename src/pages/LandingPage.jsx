@@ -119,8 +119,8 @@ const steps = [
 
 export default function LandingPage() {
   const { user } = useAuth()
-  const [alumniCount, alumniRef] = useCountUp(2400)
-  const [jobsCount, jobsRef] = useCountUp(850)
+  const [alumniCount, alumniRef] = useCountUp(0)
+  const [jobsCount, jobsRef] = useCountUp(0)
   const [trustScore, trustRef] = useCountUp(96)
 
   return (
@@ -175,26 +175,7 @@ export default function LandingPage() {
             </div>
           </Reveal>
 
-          <Reveal delay={330}>
-            <div className="hero-stats">
-              <div ref={alumniRef} className="hero-stat">
-                <div className="hero-stat-value">{alumniCount.toLocaleString()}+</div>
-                <div className="hero-stat-label">Verified Alumni</div>
-              </div>
-              <div className="hero-stat-divider" />
-              <div ref={jobsRef} className="hero-stat">
-                <div className="hero-stat-value">{jobsCount}+</div>
-                <div className="hero-stat-label">Live Referrals</div>
-              </div>
-              <div className="hero-stat-divider" />
-              <div ref={trustRef} className="hero-stat">
-                <div className="hero-stat-value">
-                  {trustScore}<span className="hero-stat-suffix">%</span>
-                </div>
-                <div className="hero-stat-label">Avg. Trust Score</div>
-              </div>
-            </div>
-          </Reveal>
+  
 
           <Reveal delay={420}>
             <p className="hero-tagline">
