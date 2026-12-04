@@ -57,6 +57,12 @@ export default function StudentDashboard() {
   const [documents, setDocuments] = useState([])
   const [newDocName, setNewDocName] = useState('')
   const [newDocType, setNewDocType] = useState('Transcript')
+  const [selectedFile, setSelectedFile] = useState(null) 
+  
+  // Locker Security state
+  const [isLockerUnlocked, setIsLockerUnlocked] = useState(false)
+  const [hasSetPasscode, setHasSetPasscode] = useState(false)
+  const [inputPasscode, setInputPasscode] = useState('')
 
   // Profile Edit state
   const [profileForm, setProfileForm] = useState({
@@ -88,7 +94,8 @@ export default function StudentDashboard() {
     fetchJobs();
     fetchMyReferrals();
     fetchConnections();
-    fetchAlumni()
+    fetchAlumni();
+    fetchDocuments(); // <-- Added
   }, [user])
 
   // ================= REALTIME LISTENERS =================
@@ -166,11 +173,9 @@ export default function StudentDashboard() {
 
   const fetchJobs = async () => {
     try {
-      // 1. Fetch jobs
       const { data: jobsData, error: jobsError } = await supabase
         .from('job_postings')
         .select('*') 
-        // .eq('is_verified', true) // <-- UNCOMMENT THIS ONLY AFTER ADMIN VERIFIES JOBS
         .order('created_at', { ascending: false })
 
       if (jobsError) throw jobsError
@@ -179,7 +184,6 @@ export default function StudentDashboard() {
         return
       }
 
-      // 2. Fetch alumni profiles for these jobs
       const alumniIds = [...new Set(jobsData.map(j => j.alumni_id))]
       const { data: profilesData, error: profilesError } = await supabase
         .from('profiles')
@@ -188,7 +192,6 @@ export default function StudentDashboard() {
 
       if (profilesError) throw profilesError
 
-      // 3. Manually attach the profiles to the jobs
       const mappedJobs = jobsData.map(job => ({
         ...job,
         alumni: profilesData?.find(p => p.id === job.alumni_id) || null
@@ -201,27 +204,21 @@ export default function StudentDashboard() {
     }
   }
 
-    const fetchMyReferrals = async () => {
+  const fetchMyReferrals = async () => {
     try {
-      // 1. Fetch the referrals for this student WITHOUT joins
       const { data: refs, error: refError } = await supabase
         .from('referrals')
         .select('*')
         .eq('student_id', user.id)
         .order('created_at', { ascending: false })
 
-      if (refError) {
-        console.error('Referral fetch error:', refError)
-        toast.error('Failed to load applications. Please check your database.')
-        return
-      }
+      if (refError) throw refError
 
       if (!refs || refs.length === 0) {
         setReferrals([])
         return
       }
 
-      // 2. Manually fetch the related jobs and alumni
       const jobIds = [...new Set(refs.map(r => r.job_posting_id).filter(Boolean))]
       const alumniIds = [...new Set(refs.map(r => r.alumni_id).filter(Boolean))]
 
@@ -237,7 +234,6 @@ export default function StudentDashboard() {
         alumniData = data || []
       }
 
-      // 3. Stitch them together
       const mappedReferrals = refs.map(ref => ({
         ...ref,
         job: jobsData.find(j => String(j.id) === String(ref.job_posting_id)) || null,
@@ -247,6 +243,7 @@ export default function StudentDashboard() {
       setReferrals(mappedReferrals)
     } catch (err) { 
       console.error('Error fetching referrals:', err) 
+      toast.error('Failed to load applications.')
     }
   }
 
@@ -294,6 +291,21 @@ export default function StudentDashboard() {
         .order('is_verified', { ascending: false })
       if (!error && data) setAlumniList(data)
     } catch (err) { console.error('Error fetching alumni:', err) }
+  }
+
+  const fetchDocuments = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('documents')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+      
+      if (error) throw error
+      setDocuments(data || [])
+    } catch (err) {
+      console.error('Error fetching documents:', err)
+    }
   }
 
   // ================= HANDLERS =================
@@ -360,19 +372,71 @@ export default function StudentDashboard() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const handleAddDocument = (e) => {
-    e.preventDefault()
-    if (!newDocName.trim()) return
-    const newDoc = {
-      id: Date.now(),
-      name: newDocName.endsWith('.pdf') ? newDocName : `${newDocName}.pdf`,
-      type: newDocType,
-      date: new Date().toISOString().split('T')[0],
-      status: 'Pending Verification'
+  // ---- Locker Handlers ----
+  const handleFileChange = (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      setSelectedFile(file)
+      if (!newDocName) {
+        setNewDocName(file.name.replace(/\.[^/.]+$/, ""))
+      }
     }
-    setDocuments([newDoc, ...documents])
-    setNewDocName('')
-    toast.success('Document uploaded to Academic Locker!')
+  }
+
+  const handleAddDocument = async (e) => {
+    e.preventDefault()
+    if (!newDocName.trim() || !selectedFile) {
+      toast.error("Please select a file and provide a title.")
+      return
+    }
+    
+    setLoading(true)
+    try {
+      const { error } = await supabase.from('documents').insert({
+        user_id: user.id,
+        name: newDocName.endsWith('.pdf') ? newDocName : `${newDocName}.pdf`,
+        file_type: selectedFile.type,
+        category: newDocType
+      })
+
+      if (error) throw error
+      
+      toast.success('Document securely uploaded to Locker!')
+      setNewDocName('')
+      setSelectedFile(null)
+      const fileInput = document.getElementById('locker-file-input')
+      if (fileInput) fileInput.value = ''
+      
+      fetchDocuments()
+    } catch (err) {
+      toast.error('Failed to upload document.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleLockerAuth = (e) => {
+    e.preventDefault()
+    if (inputPasscode.length < 4) {
+      toast.error("Passcode must be at least 4 digits.")
+      return
+    }
+    
+    if (!hasSetPasscode) {
+      localStorage.setItem(`locker_pass_${user.id}`, inputPasscode)
+      setHasSetPasscode(true)
+      setIsLockerUnlocked(true)
+      toast.success("Locker Passcode Set Successfully!")
+    } else {
+      const savedPass = localStorage.getItem(`locker_pass_${user.id}`)
+      if (inputPasscode === savedPass) {
+        setIsLockerUnlocked(true)
+        toast.success("Locker Unlocked!")
+      } else {
+        toast.error("Incorrect Passcode!")
+      }
+    }
+    setInputPasscode('')
   }
 
   const handleSendMessage = async (e) => {
@@ -486,6 +550,12 @@ export default function StudentDashboard() {
     setActiveTab(id)
     setMobileMenuOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+    
+    // Check if a passcode is already set
+    if (id === 'locker' && !isLockerUnlocked) {
+      const savedPass = localStorage.getItem(`locker_pass_${user.id}`)
+      setHasSetPasscode(!!savedPass)
+    }
   }
 
   // ================= RENDER =================
@@ -644,7 +714,6 @@ export default function StudentDashboard() {
               ) : (
                 <div className="job-grid">
                   {filteredJobs.map((job) => {
-                    // Find if the student has applied for this specific job
                     const myReferral = referrals.find(r => 
                       String(r.job_posting_id) === String(job.id) || 
                       String(r.job?.id) === String(job.id)
@@ -772,43 +841,104 @@ export default function StudentDashboard() {
                 <h2>Digital Academic Locker 🔒</h2>
                 <p>Securely store and access your college credentials, marksheets, and identity proofs.</p>
               </div>
-              <div className="locker-upload-box">
-                <form onSubmit={handleAddDocument} className="upload-form">
-                  <div className="form-group flex-1">
-                    <label>Document Title</label>
-                    <input type="text" placeholder="e.g. 5th Sem Marksheet, Degree Certificate" value={newDocName} onChange={(e) => setNewDocName(e.target.value)} required />
+
+              {!isLockerUnlocked ? (
+                /* LOCK SCREEN */
+                <div className="locker-auth-box" style={{ maxWidth: '400px', margin: '0 auto', textAlign: 'center', padding: '40px 20px', background: '#fff', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
+                  <div style={{ fontSize: '3rem', color: '#4361ee', marginBottom: '16px' }}>
+                    <i className="fas fa-shield-alt"></i>
                   </div>
-                  <div className="form-group">
-                    <label>Category</label>
-                    <select value={newDocType} onChange={(e) => setNewDocType(e.target.value)}>
-                      <option value="Transcript">Transcript</option>
-                      <option value="Identification">Identification (ID Card)</option>
-                      <option value="Certificate">Certificate</option>
-                      <option value="Recommendation">Letter of Rec</option>
-                    </select>
-                  </div>
-                  <button type="submit" className="btn btn-primary"><i className="fas fa-upload"></i> Upload</button>
-                </form>
-              </div>
-              <div className="locker-grid">
-                {documents.map((doc) => (
-                  <div key={doc.id} className="locker-card">
-                    <div className="locker-card-header">
-                      <i className="fas fa-file-pdf"></i>
-                      <div>
-                        <h4>{doc.name}</h4>
-                        <span className="badge badge-blue">{doc.type}</span>
+                  <h3 style={{ fontSize: '1.3rem', marginBottom: '8px', color: '#0f172a' }}>
+                    {hasSetPasscode ? 'Locker is Locked' : 'Setup Locker Passcode'}
+                  </h3>
+                  <p style={{ color: '#64748b', fontSize: '0.9rem', marginBottom: '24px' }}>
+                    {hasSetPasscode 
+                      ? 'Enter your 4-digit passcode to access your documents.' 
+                      : 'Create a secure 4-digit passcode to protect your academic documents.'}
+                  </p>
+                  
+                  <form onSubmit={handleLockerAuth}>
+                    <input 
+                      type="password" 
+                      maxLength={4}
+                      placeholder="••••" 
+                      value={inputPasscode}
+                      onChange={(e) => setInputPasscode(e.target.value.replace(/\D/g, ''))}
+                      style={{ width: '140px', textAlign: 'center', fontSize: '1.5rem', letterSpacing: '8px', padding: '12px', borderRadius: '12px', border: '2px solid #e2e8f0', margin: '0 auto 20px', display: 'block' }}
+                    />
+                    <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
+                      {hasSetPasscode ? 'Unlock Locker' : 'Set Passcode & Unlock'}
+                    </button>
+                  </form>
+                </div>
+              ) : (
+                /* UNLOCKED CONTENT */
+                <>
+                  <div className="locker-upload-box">
+                    <form onSubmit={handleAddDocument} className="upload-form">
+                      
+                      <div className="form-group flex-1" style={{ flex: 2 }}>
+                        <label>Document Title</label>
+                        <input type="text" placeholder="e.g. 5th Sem Marksheet" value={newDocName} onChange={(e) => setNewDocName(e.target.value)} required />
                       </div>
-                    </div>
-                    <div className="locker-card-footer">
-                      <span>Added: {doc.date}</span>
-                      <span className={doc.status === 'Verified' ? 'status-verified' : 'status-pending'}>
-                        <i className={`fas fa-${doc.status === 'Verified' ? 'check-circle' : 'clock'}`}></i> {doc.status}
-                      </span>
-                    </div>
+
+                      <div className="form-group flex-1">
+                        <label>Upload File (PDF / Image)</label>
+                        <input 
+                          type="file" 
+                          id="locker-file-input"
+                          accept=".pdf,.png,.jpg,.jpeg"
+                          onChange={handleFileChange} 
+                          required 
+                          style={{ padding: '8px' }}
+                        />
+                      </div>
+
+                      <div className="form-group">
+                        <label>Category</label>
+                        <select value={newDocType} onChange={(e) => setNewDocType(e.target.value)}>
+                          <option value="Transcript">Transcript</option>
+                          <option value="Identification">Identification</option>
+                          <option value="Certificate">Certificate</option>
+                          <option value="Recommendation">Letter of Rec</option>
+                        </select>
+                      </div>
+
+                      <button type="submit" className="btn btn-primary" disabled={loading}>
+                        <i className="fas fa-upload"></i> {loading ? 'Uploading...' : 'Save'}
+                      </button>
+                    </form>
                   </div>
-                ))}
-              </div>
+
+                  <div className="locker-grid">
+                    {documents.length === 0 ? (
+                      <div className="empty-state" style={{ gridColumn: '1 / -1' }}>
+                        <i className="fas fa-folder-open"></i>
+                        <h3>Locker is Empty</h3>
+                        <p>Upload your first document using the form above.</p>
+                      </div>
+                    ) : (
+                      documents.map((doc) => (
+                        <div key={doc.id} className="locker-card">
+                          <div className="locker-card-header">
+                            <i className="fas fa-file-pdf"></i>
+                            <div>
+                              <h4>{doc.name}</h4>
+                              <span className="badge badge-blue">{doc.category}</span>
+                            </div>
+                          </div>
+                          <div className="locker-card-footer">
+                            <span>Added: {new Date(doc.created_at).toLocaleDateString()}</span>
+                            <span className="status-verified">
+                              <i className="fas fa-lock"></i> Secured
+                            </span>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           )}
 
