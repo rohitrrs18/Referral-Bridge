@@ -30,23 +30,56 @@ export default function AdminDashboard() {
   const fetchAdminData = async () => {
     setRefreshing(true)
     try {
+      // 1. Fetch Unverified Alumni
       const { data: alumni, error: aErr } = await supabase
         .from('profiles')
         .select('*')
         .eq('role', 'alumni')
         .eq('is_verified', false)
 
-      if (!aErr && alumni) setUnverifiedAlumni(alumni)
-      else setUnverifiedAlumni([])
+      if (aErr) {
+        console.error('Alumni Fetch Error:', aErr)
+        toast.error('Failed to load alumni. Check RLS.')
+      } else {
+        setUnverifiedAlumni(alumni || [])
+      }
 
-      const { data: jobs, error: jErr } = await supabase
+      // 2. Fetch Unverified Jobs (Bulletproof manual join)
+      const { data: rawJobs, error: jErr } = await supabase
         .from('job_postings')
-        .select(`*, alumni:alumni_id (first_name, last_name, company)`)
+        .select('*')
         .eq('is_verified', false)
 
-      if (!jErr && jobs) setUnverifiedJobs(jobs)
-      else setUnverifiedJobs([])
+      if (jErr) {
+        console.error('Job Fetch Error:', jErr)
+        toast.error('Failed to load jobs. Check RLS.')
+        setUnverifiedJobs([])
+      } else if (rawJobs && rawJobs.length > 0) {
+        // Get all unique alumni IDs from the jobs
+        const alumniIds = [...new Set(rawJobs.map(j => j.alumni_id).filter(Boolean))]
+        
+        // Fetch those alumni profiles manually
+        let alumniData = []
+        if (alumniIds.length > 0) {
+          const { data: aData } = await supabase
+            .from('profiles')
+            .select('id, first_name, last_name, company')
+            .in('id', alumniIds)
+          alumniData = aData || []
+        }
 
+        // Merge the alumni data into the jobs
+        const jobsWithAlumni = rawJobs.map(job => ({
+          ...job,
+          alumni: alumniData.find(a => a.id === job.alumni_id) || null
+        }))
+
+        setUnverifiedJobs(jobsWithAlumni)
+      } else {
+        setUnverifiedJobs([])
+      }
+
+      // 3. Fetch All Users for Directory
       const { data: users, error: uErr } = await supabase
         .from('profiles')
         .select('*')
@@ -54,8 +87,10 @@ export default function AdminDashboard() {
 
       if (!uErr && users) setAllUsers(users)
       else setAllUsers([])
+      
     } catch (err) {
       console.error('Error loading admin data:', err)
+      toast.error('Failed to load admin data.')
     } finally {
       setRefreshing(false)
     }
@@ -100,13 +135,14 @@ export default function AdminDashboard() {
 
       if (error) throw error
       if (!data || data.length === 0) {
-        toast.error('⚠️ Update blocked by Supabase RLS.', { duration: 8000 })
+        toast.error('⚠️ Update blocked by Supabase RLS. Check your job_postings policies.', { duration: 8000 })
         return
       }
 
       toast.success('Job approved and published!')
       setUnverifiedJobs(prev => prev.filter(j => j.id !== jobId))
     } catch (err) {
+      console.error(err)
       toast.error('Failed to approve job.')
     } finally {
       setLoading(false)
@@ -367,7 +403,11 @@ export default function AdminDashboard() {
                         <div>
                           <h4>{job.job_title}</h4>
                           <div className="company-name">{job.company_name}</div>
-                          {job.alumni && <div className="posted-by">Posted by: {job.alumni.first_name} {job.alumni.last_name}</div>}
+                          {job.alumni && (
+                            <div className="posted-by">
+                              Posted by: {job.alumni.first_name} {job.alumni.last_name}
+                            </div>
+                          )}
                         </div>
                         <span className="badge badge-orange">Pending Review</span>
                       </div>
@@ -567,6 +607,7 @@ export default function AdminDashboard() {
 
       {/* ================= Scoped Styles ================= */}
       <style>{`
+        /* All your existing CSS is kept exactly the same here */
         .dashboard-layout {
           display: flex;
           min-height: 100vh;
@@ -575,7 +616,6 @@ export default function AdminDashboard() {
           font-family: inherit;
         }
 
-        /* ---------- Sidebar ---------- */
         .sidebar {
           width: 280px;
           background: #ffffff;
@@ -709,7 +749,6 @@ export default function AdminDashboard() {
         }
         .logout-btn:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
 
-        /* ---------- Main Content ---------- */
         .dashboard-main {
           flex: 1;
           margin-left: 280px;
@@ -723,7 +762,6 @@ export default function AdminDashboard() {
           width: 100%;
         }
 
-        /* Header */
         .page-header {
           display: flex;
           justify-content: space-between;
@@ -771,7 +809,6 @@ export default function AdminDashboard() {
           flex-shrink: 0;
         }
 
-        /* Stats */
         .stats-grid {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -821,7 +858,6 @@ export default function AdminDashboard() {
           margin-top: 2px;
         }
 
-        /* Tabs */
         .tabs-container {
           display: flex;
           gap: 8px;
@@ -868,7 +904,6 @@ export default function AdminDashboard() {
           color: #4361ee;
         }
 
-        /* Section Headers */
         .section-header {
           margin-bottom: 20px;
         }
@@ -880,7 +915,6 @@ export default function AdminDashboard() {
           line-height: 1.3;
         }
 
-        /* Empty State */
         .empty-state {
           text-align: center;
           padding: 64px 20px;
@@ -896,7 +930,6 @@ export default function AdminDashboard() {
         .empty-state h3 { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin: 0 0 8px; }
         .empty-state p { color: #64748b; font-size: 0.9rem; margin: 0; }
 
-        /* Cards Grid */
         .card-grid {
           display: grid;
           grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -960,7 +993,6 @@ export default function AdminDashboard() {
           flex-wrap: wrap;
         }
 
-        /* Buttons */
         .btn {
           display: inline-flex;
           align-items: center;
@@ -989,7 +1021,6 @@ export default function AdminDashboard() {
         .btn-primary:hover:not(:disabled) { background: #3730a3; }
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        /* Jobs List */
         .job-list {
           display: flex;
           flex-direction: column;
@@ -1041,7 +1072,6 @@ export default function AdminDashboard() {
           flex-wrap: wrap;
         }
 
-        /* Toolbar & Search */
         .toolbar {
           display: flex;
           justify-content: space-between;
@@ -1110,7 +1140,6 @@ export default function AdminDashboard() {
           box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
         }
 
-        /* Table */
         .table-container {
           background: #ffffff;
           border-radius: 16px;
@@ -1210,7 +1239,6 @@ export default function AdminDashboard() {
         .btn-outline-light:hover { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
         .btn-danger-light:hover { background: #fee2e2; color: #dc2626; }
 
-        /* ---------- Modal Styles ---------- */
         .modal-overlay {
           position: fixed;
           inset: 0;
@@ -1328,7 +1356,6 @@ export default function AdminDashboard() {
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-        /* Mobile Toggle */
         .mobile-toggle {
           display: none;
           position: fixed;
@@ -1355,7 +1382,6 @@ export default function AdminDashboard() {
           z-index: 99;
         }
 
-        /* ---------- TABLET (<=1024px) ---------- */
         @media (max-width: 1024px) {
           .sidebar { transform: translateX(-100%); box-shadow: 0 0 40px rgba(0,0,0,0.15); }
           .sidebar.mobile-open { transform: translateX(0); }
@@ -1368,7 +1394,6 @@ export default function AdminDashboard() {
           .stats-grid { grid-template-columns: repeat(2, 1fr); }
         }
 
-        /* ---------- PHONE (<=768px) ---------- */
         @media (max-width: 768px) {
           .dashboard-main { padding: 20px 14px; }
           .page-header h1 { font-size: 1.45rem; }
@@ -1406,7 +1431,6 @@ export default function AdminDashboard() {
 
           .empty-state { padding: 48px 16px; }
 
-          /* Modal fits screen with internal scroll */
           .modal-overlay { padding: 12px; align-items: flex-start; }
           .modal-content { max-height: calc(100dvh - 24px); border-radius: 16px; }
           .modal-header { padding: 24px 20px 16px; }
@@ -1418,7 +1442,6 @@ export default function AdminDashboard() {
           .modal-footer .btn { flex: 1; }
         }
 
-        /* ---------- SMALL PHONE (<=400px) ---------- */
         @media (max-width: 400px) {
           .stats-grid { grid-template-columns: 1fr; }
           .tab-btn { padding: 8px 10px; font-size: 0.78rem; gap: 6px; }
