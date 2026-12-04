@@ -135,8 +135,10 @@ export default function LandingPage() {
 
         <div className="hero-inner">
           <Reveal>
-            
-            
+            <div className="hero-pill">
+              <span className="pill-dot" />
+              <span>Trusted by students &amp; verified alumni</span>
+            </div>
           </Reveal>
 
           <Reveal delay={80}>
@@ -328,15 +330,31 @@ export default function LandingPage() {
 
       {/* ================= Scoped styles ================= */}
       <style>{`
+        /* ================= BASE / RESET ================= */
         .landing-page {
           background: #ffffff;
           color: #111827;
           overflow-x: hidden;
           font-family: inherit;
           -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+          width: 100%;
+          max-width: 100vw;
+        }
+        .landing-page *,
+        .landing-page *::before,
+        .landing-page *::after {
+          box-sizing: border-box;
+        }
+        .landing-page img,
+        .landing-page svg,
+        .landing-page video {
+          max-width: 100%;
+          height: auto;
+          display: block;
         }
 
-        /* ---------- Hero ---------- */
+        /* ================= HERO ================= */
         .hero {
           position: relative;
           display: flex;
@@ -344,7 +362,8 @@ export default function LandingPage() {
           justify-content: center;
           min-height: 92vh;
           min-height: 92dvh;
-          padding: 128px 20px 96px;
+          /* INCREASED TOP PADDING TO CLEAR FIXED NAVBAR */
+          padding: 180px 20px 96px;
           overflow: hidden;
           background:
             radial-gradient(900px 500px at 15% 0%, #eef2ff 0%, transparent 60%),
@@ -380,19 +399,31 @@ export default function LandingPage() {
           max-width: 880px; width: 100%;
           text-align: center;
           display: flex; flex-direction: column; align-items: center;
+          min-width: 0;
         }
+
+        /* --- Hero Pill --- */
         .hero-pill {
-          display: inline-flex; align-items: center; gap: 8px;
-          padding: 7px 16px; border-radius: 999px;
-          font-size: .76rem; font-weight: 600;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 7px 16px;
+          border-radius: 999px;
+          font-size: clamp(.7rem, 1.6vw, .8rem);
+          font-weight: 600;
           letter-spacing: .01em;
-          background: #ffffff; color: #3730a3;
+          background: #ffffff;
+          color: #3730a3;
           border: 1px solid #e0e7ff;
           box-shadow: 0 4px 14px -6px rgba(67,97,238,.25);
           margin-bottom: 22px;
           max-width: 100%;
           text-align: left;
           line-height: 1.4;
+          flex-wrap: wrap;
+          justify-content: center;
+          position: relative;
+          z-index: 10;
         }
         .pill-dot {
           width: 6px; height: 6px; border-radius: 50%;
@@ -400,39 +431,64 @@ export default function LandingPage() {
           box-shadow: 0 0 0 3px rgba(16,185,129,.15);
           flex-shrink: 0;
         }
+
+        /* --- Hero Title --- */
         .hero-title {
-          font-size: clamp(2.25rem, 7vw, 4.4rem);
-          font-weight: 800; line-height: 1.05;
+          font-size: clamp(2rem, 7vw, 4.4rem);
+          font-weight: 800;
+          line-height: 1.08;
           letter-spacing: -.035em;
           color: #0f172a;
           margin: 0 0 22px;
           word-break: break-word;
+          overflow-wrap: anywhere;
+          max-width: 100%;
         }
         .gradient-text {
           background: linear-gradient(100deg, #4361ee 0%, #7209b7 55%, #b5179e 100%);
-          -webkit-background-clip: text; background-clip: text; color: transparent;
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          display: inline;
         }
+
+        /* --- Hero Description --- */
         .hero-description {
-          font-size: clamp(.96rem, 1.6vw, 1.14rem);
-          color: #4b5563; max-width: 620px;
-          line-height: 1.7; margin: 0 0 34px;
+          font-size: clamp(.92rem, 1.7vw, 1.14rem);
+          color: #4b5563;
+          max-width: 620px;
+          line-height: 1.7;
+          margin: 0 0 34px;
+          padding: 0 4px;
+          overflow-wrap: break-word;
         }
         .hero-description strong { color: #0f172a; font-weight: 650; }
 
+        /* --- Buttons --- */
         .hero-buttons {
-          display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+          justify-content: center;
           width: 100%;
         }
         .btn {
-          display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-          padding: 13px 24px; font-weight: 600; font-size: .92rem;
-          border-radius: 11px; text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          padding: 13px 24px;
+          font-weight: 600;
+          font-size: clamp(.85rem, 1.4vw, .95rem);
+          border-radius: 11px;
+          text-decoration: none;
           transition: all .25s cubic-bezier(.4,0,.2,1);
           border: 1px solid transparent;
           min-height: 48px;
           white-space: nowrap;
           font-family: inherit;
           cursor: pointer;
+          -webkit-tap-highlight-color: transparent;
         }
         .btn:focus-visible {
           outline: 3px solid rgba(67,97,238,.35);
@@ -448,7 +504,8 @@ export default function LandingPage() {
           box-shadow: 0 20px 40px -12px rgba(114,9,183,.55);
         }
         .btn-outline {
-          background: #ffffff; color: #0f172a;
+          background: #ffffff;
+          color: #0f172a;
           border-color: #d1d5db;
         }
         .btn-outline:hover {
@@ -456,83 +513,117 @@ export default function LandingPage() {
           border-color: #9ca3af;
         }
 
-        /* Stats strip */
+        /* --- Stats Strip --- */
         .hero-stats {
-          display: flex; align-items: center; justify-content: center;
-          gap: 40px;
-          margin-top: 64px; padding: 26px 44px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: clamp(16px, 4vw, 40px);
+          margin-top: clamp(40px, 6vw, 64px);
+          padding: clamp(18px, 3vw, 26px) clamp(20px, 4vw, 44px);
           border-radius: 18px;
           background: rgba(255,255,255,.7);
           backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
           border: 1px solid #e5e7eb;
           box-shadow: 0 20px 50px -28px rgba(15,23,42,.25);
           max-width: 100%;
+          width: 100%;
         }
-        .hero-stat { text-align: center; min-width: 100px; }
+        .hero-stat { text-align: center; min-width: 0; flex: 1; }
         .hero-stat-value {
-          font-size: 1.85rem; font-weight: 800;
-          color: #0f172a; letter-spacing: -.03em;
+          font-size: clamp(1.5rem, 4vw, 1.85rem);
+          font-weight: 800;
+          color: #0f172a;
+          letter-spacing: -.03em;
           font-variant-numeric: tabular-nums;
           line-height: 1.1;
         }
-        .hero-stat-suffix { font-size: 1rem; color: #4361ee; margin-left: 1px; }
+        .hero-stat-suffix { font-size: .85em; color: #4361ee; margin-left: 1px; }
         .hero-stat-label {
-          font-size: .72rem; color: #6b7280;
-          text-transform: uppercase; letter-spacing: .1em;
-          margin-top: 4px; font-weight: 600;
+          font-size: clamp(.66rem, 1.4vw, .72rem);
+          color: #6b7280;
+          text-transform: uppercase;
+          letter-spacing: .1em;
+          margin-top: 4px;
+          font-weight: 600;
         }
-        .hero-stat-divider { width: 1px; height: 42px; background: #e5e7eb; flex-shrink: 0; }
+        .hero-stat-divider {
+          width: 1px;
+          height: 42px;
+          background: #e5e7eb;
+          flex-shrink: 0;
+        }
 
         .hero-tagline {
-          display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
           margin-top: 28px;
-          font-size: .82rem; color: #6b7280;
+          font-size: clamp(.74rem, 1.4vw, .82rem);
+          color: #6b7280;
           flex-wrap: wrap;
           text-align: center;
+          padding: 0 4px;
         }
         .hero-tagline i { color: #10b981; font-size: .75rem; }
 
-        /* ---------- Sections ---------- */
-        .section { padding: 96px 20px; background: #ffffff; }
+        /* ================= SECTIONS ================= */
+        .section { padding: clamp(56px, 8vw, 96px) clamp(16px, 4vw, 20px); background: #ffffff; }
         .section-alt {
           background: #f9fafb;
           border-top: 1px solid #f3f4f6;
           border-bottom: 1px solid #f3f4f6;
         }
-        .section-inner { max-width: 1180px; margin: 0 auto; width: 100%; }
+        .section-inner { max-width: 1180px; margin: 0 auto; width: 100%; min-width: 0; }
         .section-head {
-          text-align: center; max-width: 680px;
-          margin: 0 auto 56px;
+          text-align: center;
+          max-width: 680px;
+          margin: 0 auto clamp(36px, 5vw, 56px);
+          padding: 0 4px;
         }
         .section-head h2 {
-          font-size: clamp(1.6rem, 4vw, 2.35rem);
-          font-weight: 800; letter-spacing: -.025em;
-          margin: 16px 0 14px; color: #0f172a;
+          font-size: clamp(1.45rem, 4.2vw, 2.35rem);
+          font-weight: 800;
+          letter-spacing: -.025em;
+          margin: 16px 0 14px;
+          color: #0f172a;
           line-height: 1.2;
+          overflow-wrap: break-word;
         }
         .section-head p {
-          color: #6b7280; line-height: 1.65;
-          font-size: 1rem; margin: 0;
+          color: #6b7280;
+          line-height: 1.65;
+          font-size: clamp(.92rem, 1.5vw, 1rem);
+          margin: 0;
         }
 
+        /* --- Badges --- */
         .badge {
-          display: inline-flex; align-items: center; gap: 6px;
-          padding: 6px 14px; border-radius: 999px;
-          font-size: .72rem; font-weight: 700;
-          letter-spacing: .08em; text-transform: uppercase;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 14px;
+          border-radius: 999px;
+          font-size: clamp(.66rem, 1.3vw, .72rem);
+          font-weight: 700;
+          letter-spacing: .08em;
+          text-transform: uppercase;
+          max-width: 100%;
         }
         .badge-red    { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
         .badge-blue   { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
         .badge-purple { background: #faf5ff; color: #6b21a8; border: 1px solid #e9d5ff; }
 
-        /* ---------- Grids ---------- */
-        .grid { display: grid; gap: 20px; }
+        /* ================= GRIDS ================= */
+        .grid { display: grid; gap: clamp(14px, 2vw, 20px); }
         .grid-4 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 
-        /* ---------- Cards ---------- */
+        /* ================= CARDS ================= */
         .card {
-          padding: 28px;
+          padding: clamp(20px, 3vw, 28px);
           border-radius: 16px;
           background: #ffffff;
           border: 1px solid #e5e7eb;
@@ -541,6 +632,8 @@ export default function LandingPage() {
                       box-shadow .3s, border-color .3s;
           height: 100%;
           min-width: 0;
+          display: flex;
+          flex-direction: column;
         }
         .card:hover {
           transform: translateY(-4px);
@@ -548,104 +641,136 @@ export default function LandingPage() {
           border-color: #c7d2fe;
         }
         .card h3 {
-          font-size: 1.04rem; font-weight: 650;
-          margin: 0 0 8px; color: #0f172a;
+          font-size: clamp(.98rem, 1.8vw, 1.04rem);
+          font-weight: 650;
+          margin: 0 0 8px;
+          color: #0f172a;
           letter-spacing: -.01em;
           word-break: break-word;
+          overflow-wrap: anywhere;
         }
         .card p {
-          color: #6b7280; font-size: .9rem;
-          line-height: 1.6; margin: 0;
-          word-break: break-word;
+          color: #6b7280;
+          font-size: clamp(.86rem, 1.4vw, .9rem);
+          line-height: 1.6;
+          margin: 0;
+          overflow-wrap: break-word;
         }
         .problem-card:hover { border-color: #fecaca; }
 
         .icon-tile {
           width: 46px; height: 46px;
           border-radius: 12px;
-          display: inline-flex; align-items: center; justify-content: center;
-          font-size: 1.05rem; margin-bottom: 18px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.05rem;
+          margin-bottom: 18px;
           flex-shrink: 0;
         }
         .icon-red { background: #fef2f2; color: #dc2626; }
 
+        /* --- Insight Bar --- */
         .insight-bar {
-          display: flex; align-items: center; justify-content: center;
+          display: flex;
+          align-items: center;
+          justify-content: center;
           gap: 12px;
-          margin-top: 44px; padding: 20px 28px;
+          margin-top: clamp(32px, 5vw, 44px);
+          padding: clamp(16px, 2.5vw, 20px) clamp(18px, 3vw, 28px);
           text-align: center;
           background: #eef2ff;
           border: 1px solid #c7d2fe;
           border-radius: 14px;
           color: #1e1b4b;
-          font-size: .95rem; font-weight: 500;
+          font-size: clamp(.86rem, 1.4vw, .95rem);
+          font-weight: 500;
           line-height: 1.5;
           flex-wrap: wrap;
         }
         .insight-icon { color: #4361ee; flex-shrink: 0; font-size: 1rem; }
 
-        /* ---------- Trust banner ---------- */
+        /* ================= TRUST BANNER ================= */
         .trust-banner {
-          position: relative; overflow: hidden;
-          border-radius: 22px;
-          padding: 40px 36px;
-          margin-bottom: 48px;
+          position: relative;
+          overflow: hidden;
+          border-radius: clamp(16px, 2.5vw, 22px);
+          padding: clamp(24px, 4vw, 40px) clamp(18px, 3vw, 36px);
+          margin-bottom: clamp(32px, 5vw, 48px);
           background: linear-gradient(135deg, #1e1b4b 0%, #3a0ca3 50%, #7209b7 100%);
           box-shadow: 0 28px 60px -28px rgba(58,12,163,.6);
         }
         .trust-banner::before {
           content: '';
-          position: absolute; inset: 0;
+          position: absolute;
+          inset: 0;
           background:
             radial-gradient(circle at 85% -10%, rgba(255,255,255,.22), transparent 45%),
             radial-gradient(circle at 10% 120%, rgba(181,23,158,.3), transparent 40%);
           pointer-events: none;
         }
         .trust-head {
-          position: relative; z-index: 1;
-          display: flex; align-items: flex-start; justify-content: space-between;
-          gap: 20px; margin-bottom: 30px;
+          position: relative;
+          z-index: 1;
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 20px;
+          margin-bottom: clamp(20px, 3vw, 30px);
           flex-wrap: wrap;
         }
         .trust-head h3 {
-          font-size: clamp(1.15rem, 2.5vw, 1.5rem); font-weight: 800;
-          color: #ffffff; margin: 0 0 6px;
+          font-size: clamp(1.05rem, 2.6vw, 1.5rem);
+          font-weight: 800;
+          color: #ffffff;
+          margin: 0 0 6px;
           letter-spacing: -.02em;
-          word-break: break-word;
+          overflow-wrap: break-word;
         }
         .trust-head p {
           color: rgba(255,255,255,.8);
-          font-size: .92rem; margin: 0;
+          font-size: clamp(.84rem, 1.4vw, .92rem);
+          margin: 0;
           line-height: 1.5;
         }
         .trust-badge {
-          display: inline-flex; align-items: center; gap: 6px;
-          padding: 6px 14px; border-radius: 999px;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 14px;
+          border-radius: 999px;
           background: rgba(16,185,129,.18);
           border: 1px solid rgba(16,185,129,.4);
           color: #6ee7b7;
-          font-size: .76rem; font-weight: 700;
-          letter-spacing: .06em; text-transform: uppercase;
+          font-size: clamp(.68rem, 1.3vw, .76rem);
+          font-weight: 700;
+          letter-spacing: .06em;
+          text-transform: uppercase;
           flex-shrink: 0;
         }
         .trust-signals {
-          position: relative; z-index: 1;
+          position: relative;
+          z-index: 1;
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-          gap: 14px;
+          grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+          gap: clamp(10px, 1.5vw, 14px);
         }
         .trust-signal {
-          display: flex; flex-direction: column; align-items: center;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
           gap: 10px;
-          padding: 20px 14px;
+          padding: clamp(14px, 2.5vw, 20px) clamp(10px, 1.5vw, 14px);
           border-radius: 14px;
           text-align: center;
           background: rgba(255,255,255,.1);
           border: 1px solid rgba(255,255,255,.16);
           color: #ffffff;
-          font-size: .82rem; font-weight: 600;
+          font-size: clamp(.72rem, 1.3vw, .82rem);
+          font-weight: 600;
           transition: background .25s, transform .25s;
-          word-break: break-word;
+          overflow-wrap: break-word;
+          min-width: 0;
         }
         .trust-signal:hover {
           background: rgba(255,255,255,.2);
@@ -653,15 +778,15 @@ export default function LandingPage() {
         }
         .trust-signal i { font-size: 1.05rem; opacity: .95; }
 
-        /* ---------- Steps ---------- */
+        /* ================= STEPS ================= */
         .steps-row {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-          gap: 18px;
+          grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+          gap: clamp(12px, 2vw, 18px);
         }
         .step-card {
           position: relative;
-          padding: 32px 22px 26px;
+          padding: clamp(24px, 4vw, 32px) clamp(16px, 2.5vw, 22px) clamp(20px, 3vw, 26px);
           text-align: center;
           background: #ffffff;
           border: 1px solid #e5e7eb;
@@ -671,6 +796,9 @@ export default function LandingPage() {
                       box-shadow .3s, border-color .3s;
           height: 100%;
           min-width: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
         }
         .step-card:hover {
           transform: translateY(-4px);
@@ -679,8 +807,10 @@ export default function LandingPage() {
         }
         .step-connector {
           position: absolute;
-          top: 50%; right: -14px;
-          width: 10px; height: 1px;
+          top: 50%;
+          right: -14px;
+          width: 10px;
+          height: 1px;
           background: #e5e7eb;
           display: none;
         }
@@ -691,13 +821,17 @@ export default function LandingPage() {
           width: 38px; height: 38px;
           border-radius: 50%;
           margin: 0 auto 16px;
-          display: flex; align-items: center; justify-content: center;
-          font-weight: 800; font-size: .82rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 800;
+          font-size: clamp(.74rem, 1.3vw, .82rem);
           color: #ffffff;
           background: linear-gradient(135deg, #4361ee, #7209b7);
           box-shadow: 0 8px 18px -8px rgba(67,97,238,.7);
           font-variant-numeric: tabular-nums;
           letter-spacing: .02em;
+          flex-shrink: 0;
         }
         .step-icon {
           color: #4361ee;
@@ -706,78 +840,166 @@ export default function LandingPage() {
           display: block;
         }
         .step-card h4 {
-          font-size: .98rem; font-weight: 650;
-          margin: 0 0 8px; color: #0f172a;
-          word-break: break-word;
+          font-size: clamp(.9rem, 1.5vw, .98rem);
+          font-weight: 650;
+          margin: 0 0 8px;
+          color: #0f172a;
+          overflow-wrap: break-word;
         }
         .step-card p {
-          font-size: .85rem; color: #6b7280;
-          line-height: 1.55; margin: 0;
-          word-break: break-word;
+          font-size: clamp(.78rem, 1.3vw, .85rem);
+          color: #6b7280;
+          line-height: 1.55;
+          margin: 0;
+          overflow-wrap: break-word;
         }
 
-        /* ---------- TABLET (<= 900px) ---------- */
-        @media (max-width: 900px) {
+        /* ================= RESPONSIVE BREAKPOINTS ================= */
+
+        /* --- Large desktop (>= 1400px) --- */
+        @media (min-width: 1400px) {
+          .hero-title { font-size: 4.8rem; }
+          .section-inner { max-width: 1280px; }
+        }
+
+        /* --- Tablet landscape (<= 1024px) --- */
+        @media (max-width: 1024px) {
           .grid-4 { grid-template-columns: repeat(2, 1fr); }
           .grid-3 { grid-template-columns: repeat(2, 1fr); }
+          .steps-row { grid-template-columns: repeat(3, 1fr); }
         }
 
-        /* ---------- PHONE (<= 720px) ---------- */
+        /* --- Tablet portrait (<= 900px) --- */
+        @media (max-width: 900px) {
+          .steps-row { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* --- Phone (<= 720px) --- */
         @media (max-width: 720px) {
-          .hero { min-height: auto; padding: 108px 18px 72px; }
+          .hero {
+            min-height: auto;
+            /* FIXED: Increased top padding to clear mobile Navbar */
+            padding: 160px 18px 72px;
+          }
           .hero-stats {
             flex-direction: column;
             gap: 18px;
-            padding: 24px 22px;
+            padding: 22px 20px;
             width: 100%;
             max-width: 380px;
-            margin-top: 48px;
+            margin-top: 44px;
           }
+          .hero-stat { width: 100%; }
           .hero-stat-divider { width: 60%; height: 1px; }
-          .hero-stat-value { font-size: 1.65rem; }
-          .hero-tagline { font-size: .76rem; }
-          .hero-buttons { flex-direction: column; align-items: stretch; max-width: 320px; }
+          .hero-buttons {
+            flex-direction: column;
+            align-items: stretch;
+            max-width: 340px;
+            margin: 0 auto;
+          }
           .hero-buttons .btn { width: 100%; }
           .hero-title { margin-bottom: 18px; }
           .hero-description { margin-bottom: 28px; }
 
-          .section { padding: 72px 18px; }
-          .section-head { margin-bottom: 42px; }
-          .section-head h2 { margin: 14px 0 12px; }
+          .grid-4, .grid-3 { grid-template-columns: 1fr; }
+          .steps-row { grid-template-columns: 1fr; }
 
-          .grid-4, .grid-3 { grid-template-columns: 1fr; gap: 14px; }
-          .card { padding: 22px; }
-
-          .trust-banner { padding: 28px 20px; margin-bottom: 32px; border-radius: 18px; }
-          .trust-head { flex-direction: column; align-items: flex-start; gap: 14px; }
-          .trust-signals { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-          .trust-signal { padding: 16px 10px; font-size: .76rem; }
-
-          .insight-bar { padding: 18px 20px; font-size: .88rem; }
-
-          .steps-row { grid-template-columns: 1fr; gap: 14px; }
-          .step-card { padding: 26px 20px 22px; }
+          .trust-head {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+          }
+          .trust-signals { grid-template-columns: repeat(2, 1fr); }
+          .step-connector { display: none !important; }
         }
 
-        /* ---------- SMALL PHONE (<= 420px) ---------- */
-        @media (max-width: 420px) {
-          .hero { padding: 96px 14px 60px; }
-          .hero-pill { font-size: .68rem; padding: 6px 12px; }
-          .hero-stats { padding: 20px 16px; gap: 14px; }
-          .hero-stat-value { font-size: 1.5rem; }
-          .hero-stat-label { font-size: .66rem; letter-spacing: .08em; }
-          .section { padding: 60px 14px; }
+        /* --- Small phone (<= 480px) --- */
+        @media (max-width: 480px) {
+          .hero { 
+            padding: 150px 14px 60px; 
+          }
+          .hero-pill {
+            font-size: .68rem;
+            padding: 6px 12px;
+            text-align: center;
+          }
+          .hero-stats { padding: 18px 14px; gap: 14px; }
+          .section { padding: 56px 14px; }
+
           .card { padding: 20px; border-radius: 14px; }
-          .trust-banner { padding: 24px 16px; }
+          .trust-banner { padding: 22px 16px; }
           .trust-signals { grid-template-columns: 1fr; }
-          .insight-bar { font-size: .84rem; padding: 16px; }
+          .insight-bar { font-size: .82rem; padding: 14px 16px; }
           .step-card { padding: 24px 16px 20px; }
           .btn { padding: 12px 20px; font-size: .88rem; }
         }
 
-        /* ---------- Accessibility: reduced motion ---------- */
+        /* --- Ultra-small phone (<= 360px) --- */
+        @media (max-width: 360px) {
+          .hero { 
+            padding: 140px 12px 52px; 
+          }
+          .hero-title { font-size: 1.85rem; letter-spacing: -.02em; }
+          .hero-description { font-size: .88rem; }
+          .hero-stats { padding: 16px 12px; }
+          .hero-stat-value { font-size: 1.4rem; }
+          .hero-stat-label { font-size: .62rem; letter-spacing: .06em; }
+          .section { padding: 48px 12px; }
+          .section-head h2 { font-size: 1.3rem; }
+          .card { padding: 16px; }
+          .badge { font-size: .62rem; padding: 5px 10px; }
+          .btn { font-size: .82rem; padding: 11px 16px; min-height: 44px; }
+          .trust-signal { padding: 12px 8px; font-size: .72rem; }
+        }
+
+        /* --- Landscape phone (short height) --- */
+        @media (max-height: 500px) and (orientation: landscape) {
+          .hero {
+            min-height: auto;
+            padding: 100px 16px 50px;
+          }
+          .hero-stats {
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 16px 20px;
+            margin-top: 32px;
+            max-width: 100%;
+          }
+          .hero-stat { flex: 1 1 100px; }
+          .hero-stat-divider { display: none; }
+        }
+
+        /* --- Accessibility: reduced motion --- */
         @media (prefers-reduced-motion: reduce) {
-          .btn, .card, .step-card, .trust-signal { transition: none !important; }
+          .landing-page *,
+          .landing-page *::before,
+          .landing-page *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+          }
+          .btn:hover,
+          .card:hover,
+          .step-card:hover,
+          .trust-signal:hover {
+            transform: none !important;
+          }
+        }
+
+        /* --- High contrast / forced colors --- */
+        @media (forced-colors: active) {
+          .btn-primary { border: 2px solid ButtonText; }
+          .card, .step-card, .trust-signal { border: 1px solid CanvasText; }
+        }
+
+        /* --- Print --- */
+        @media print {
+          .hero-blob, .hero-grid-overlay, .hero-buttons { display: none; }
+          .hero { min-height: auto; padding: 20px; }
+          .section { padding: 24px 0; }
+          .card, .step-card, .trust-banner { box-shadow: none; }
         }
       `}</style>
     </div>
