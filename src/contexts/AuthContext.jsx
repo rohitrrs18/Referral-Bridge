@@ -32,22 +32,7 @@ export const AuthProvider = ({ children }) => {
 
     const restoreSession = async () => {
       // 1. LOCAL ADMIN CHECK — must happen before anything else
-      const storedAdmin = localStorage.getItem('rb_local_admin')
-      if (storedAdmin) {
-        try {
-          const parsed = JSON.parse(storedAdmin)
-          if (isMounted) {
-            setUser(parsed.user)
-            setProfile(parsed.profile)
-            setLoading(false)
-            initializedRef.current = true
-          }
-          return
-        } catch {
-          localStorage.removeItem('rb_local_admin')
-        }
-      }
-
+      
       // 2. SUPABASE SESSION RESTORE
       try {
         const { data: { session } } = await supabase.auth.getSession()
@@ -152,37 +137,22 @@ export const AuthProvider = ({ children }) => {
     return authData
   }
 
-  const signIn = async ({ email, password }) => {
-    const cleanIdentifier = (email || '').trim().toLowerCase()
+const signIn = async ({ email, password }) => {
+  const cleanIdentifier = (email || '').trim().toLowerCase()
 
-    // Direct Admin Login (Local fallback)
-    if ((cleanIdentifier === 'admin' || cleanIdentifier === 'admin@referralbridge.com') && password === 'admin123') {
-      const mockAdminUser = { id: 'admin-master-id', email: 'admin@referralbridge.com' }
-      const mockAdminProfile = {
-        id: 'admin-master-id',
-        username: 'admin',
-        first_name: 'Master',
-        last_name: 'Admin',
-        role: 'admin',
-        is_verified: true,
-        created_at: new Date().toISOString()
-      }
+  // Map "admin" alias → real Supabase admin email
+  const realEmail = (cleanIdentifier === 'admin' || cleanIdentifier === 'admin@referralbridge.com')
+    ? 'admin@referralbridge.com'
+    : cleanIdentifier
 
-      localStorage.setItem('rb_local_admin', JSON.stringify({ user: mockAdminUser, profile: mockAdminProfile }))
-      setUser(mockAdminUser)
-      setProfile(mockAdminProfile)
-      setLoading(false)
-      initializedRef.current = true
-      return { user: mockAdminUser, profile: mockAdminProfile }
-    }
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: realEmail,
+    password
+  })
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    })
-    if (error) throw error
-    return data
-  }
+  if (error) throw error
+  return data
+}
 
   const signOut = async () => {
     localStorage.removeItem('rb_local_admin')
