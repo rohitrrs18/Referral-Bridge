@@ -1,12 +1,11 @@
 import React from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 
-export default function ProtectedRoute({ children }) {
-  const { user, loading } = useAuth()
+export default function ProtectedRoute({ children, allowedRoles }) {
+  const { user, profile, loading } = useAuth()
 
-  // Check for the local admin session fallback
-  const isLocalAdmin = localStorage.getItem('rb_local_admin')
+  const isLocalAdmin = localStorage.getItem('rb_local_admin') === 'true'
 
   if (loading) {
     return (
@@ -17,10 +16,30 @@ export default function ProtectedRoute({ children }) {
     )
   }
 
-  // Allow access if there's a Supabase user OR a local admin session
+  // No user and no local admin -> login
   if (!user && !isLocalAdmin) {
     return <Navigate to="/login" replace />
   }
 
-  return children
+  // Determine active role
+  const activeRole = isLocalAdmin ? 'admin' : profile?.role
+
+  // If role isn't loaded yet but user exists, keep waiting
+  if (user && !activeRole) {
+    return (
+      <div className="loading-screen">
+        <div className="loading-spinner"></div>
+        <p className="text-secondary text-sm">Loading profile...</p>
+      </div>
+    )
+  }
+
+  // Role gate
+  if (allowedRoles && !allowedRoles.includes(activeRole)) {
+    if (activeRole === 'admin') return <Navigate to="/dashboard" replace />
+    if (activeRole === 'alumni') return <Navigate to="/dashboard" replace />
+    return <Navigate to="/dashboard" replace />
+  }
+
+  return children ? children : <Outlet />
 }

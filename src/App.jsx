@@ -16,16 +16,17 @@ import AdminDashboard from './pages/AdminDashboard'
 import ViewProfile from './pages/ViewProfile'
 
 function RoleBasedDashboard() {
-  const { profile, loading } = useAuth()
+  const { profile, loading, user } = useAuth()
+  const isLocalAdmin = localStorage.getItem('rb_local_admin') === 'true'
 
   if (loading) {
     return (
-      <div style={{ 
-        display: 'flex', 
+      <div style={{
+        display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        height: '100vh', 
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '100vh',
         fontFamily: 'Poppins, sans-serif',
         background: '#f8fafc',
         color: '#64748b'
@@ -37,11 +38,26 @@ function RoleBasedDashboard() {
     )
   }
 
-  const role = profile?.role || 'student'
+  // Local admin overrides
+  if (isLocalAdmin) return <AdminDashboard />
 
+  // If user exists but profile hasn't loaded yet, wait
+  if (user && !profile) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <div style={{ width: '36px', height: '36px', border: '3px solid #e2e8f0', borderTopColor: '#4361ee', borderRadius: '50%', animation: 'spin 1s linear infinite' }}></div>
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      </div>
+    )
+  }
+
+  const role = profile?.role
   if (role === 'admin') return <AdminDashboard />
   if (role === 'alumni') return <AlumniDashboard />
-  return <StudentDashboard />
+  if (role === 'student') return <StudentDashboard />
+
+  // Fallback: no valid role
+  return <Navigate to="/login" replace />
 }
 
 function AppRoutes() {
@@ -65,7 +81,11 @@ function AppRoutes() {
       <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <Register />} />
       
       {/* Direct Admin Access Route */}
-      <Route path="/admin" element={<AdminDashboard />} />
+     <Route path="/admin" element={
+  <ProtectedRoute allowedRoles={['admin']}>
+    <AdminDashboard />
+  </ProtectedRoute>
+} />
 
       {/* Protected Routes */}
       <Route
