@@ -61,23 +61,25 @@ export default function AlumniDashboard() {
     fetchReferrals()
     fetchConnections()
 
-    // Poll for new connection requests every 30 seconds
+    // Poll for new connection requests and job verifications every 15 seconds
+    // This fixes the issue of jobs staying "Pending" after admin approval
     const pollInterval = setInterval(() => {
       fetchConnections()
-    }, 30000)
+      fetchMyJobs() 
+    }, 15000)
 
     return () => clearInterval(pollInterval)
   }, [user])
 
   const fetchMyJobs = async () => {
     try {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('job_postings')
         .select('*')
         .eq('alumni_id', user.id)
         .order('created_at', { ascending: false })
 
-      if (data) setMyJobs(data)
+      if (!error && data) setMyJobs(data)
     } catch (err) {
       console.error('Error fetching jobs:', err)
     }
@@ -85,17 +87,38 @@ export default function AlumniDashboard() {
 
   const fetchReferrals = async () => {
     try {
-      const { data } = await supabase
+      // 1. Get the referrals WITHOUT the SQL join to avoid null reference errors
+      const { data: referralsData, error: refError } = await supabase
         .from('referrals')
-        .select(`
-          *,
-          job:job_posting_id (job_title, company_name),
-          student:student_id (id, first_name, last_name, college_name)
-        `)
+        .select('*, job:job_posting_id (job_title, company_name)')
         .eq('alumni_id', user.id)
         .order('created_at', { ascending: false })
 
-      if (data) setReferrals(data)
+      if (refError) throw refError
+      if (!referralsData || referralsData.length === 0) {
+        setReferrals([])
+        return
+      }
+
+      // 2. Manually fetch the student profiles
+      const studentIds = referralsData.map(r => r.student_id || r.user_id).filter(Boolean)
+      
+      let studentsData = []
+      if (studentIds.length > 0) {
+        const { data: sData } = await supabase
+          .from('profiles')
+          .select('id, first_name, last_name, college_name')
+          .in('id', studentIds)
+        studentsData = sData || []
+      }
+
+      // 3. Merge them together safely
+      const mergedData = referralsData.map(ref => ({
+        ...ref,
+        student: studentsData.find(s => s.id === (ref.student_id || ref.user_id)) || null
+      }))
+
+      setReferrals(mergedData)
     } catch (err) {
       console.error('Error fetching referrals:', err)
     }
@@ -590,8 +613,8 @@ export default function AlumniDashboard() {
                     <div key={ref.id} className="application-card">
                       <div className="application-header">
                         <div>
-                          <h3>{ref.student?.first_name} {ref.student?.last_name}</h3>
-                          <div className="app-company">Applying for: <strong>{ref.job?.job_title}</strong></div>
+                          <h3>{ref.student?.first_name || 'Unknown'} {ref.student?.last_name || 'Student'}</h3>
+                          <div className="app-company">Applying for: <strong>{ref.job?.job_title || 'N/A'}</strong></div>
                           <div className="app-meta">College: {ref.student?.college_name || 'N/A'} • Applied on {new Date(ref.created_at).toLocaleDateString()}</div>
                         </div>
                         <span className={`badge ${ref.status === 'approved' ? 'badge-green' : ref.status === 'rejected' ? 'badge-red' : 'badge-orange'}`}>
@@ -601,7 +624,7 @@ export default function AlumniDashboard() {
 
                       <div className="app-message-box">
                         <strong>Student Note:</strong>
-                        <p>{ref.application_message}</p>
+                        <p>{ref.application_message || 'No message provided.'}</p>
                       </div>
 
                       {ref.status === 'pending' && (
