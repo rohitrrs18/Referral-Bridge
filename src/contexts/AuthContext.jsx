@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 
 const AuthContext = createContext(null)
@@ -7,6 +7,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+  const initializedRef = useRef(false)
 
   const fetchProfile = async (userId) => {
     try {
@@ -23,16 +24,14 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       console.error('Unexpected error fetching profile:', err)
       setProfile(null)
-    } finally {
-      setLoading(false)
     }
   }
 
   useEffect(() => {
     let isMounted = true
 
-    const initializeAuth = async () => {
-      // 0. Check for local direct admin session (no Supabase needed)
+    const restoreSession = async () => {
+      // 1. LOCAL ADMIN CHECK — must happen before anything else
       const storedAdmin = localStorage.getItem('rb_local_admin')
       if (storedAdmin) {
         try {
@@ -41,44 +40,72 @@ export const AuthProvider = ({ children }) => {
             setUser(parsed.user)
             setProfile(parsed.profile)
             setLoading(false)
+            initializedRef.current = true
           }
           return
-        } catch (e) {
+        } catch {
           localStorage.removeItem('rb_local_admin')
         }
       }
 
-      // 1. Get initial session
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!isMounted) return
+      // 2. SUPABASE SESSION RESTORE
+      try {
+        const { data: { session } } = await supabase.auth.getSession()
+        if (!isMounted) return
 
-      const currentUser = session?.user ?? null
-      setUser(currentUser)
-      
-      if (currentUser) {
-        await fetchProfile(currentUser.id)
-      } else {
-        setProfile(null)
-        setLoading(false)
+        const currentUser = session?.user ?? null
+        setUser(currentUser)
+
+        if (currentUser) {
+          await fetchProfile(currentUser.id)
+        } else {
+          setProfile(null)
+        }
+      } catch (err) {
+        console.error('Session restore failed:', err)
+        if (isMounted) setProfile(null)
+      } finally {
+        if (isMounted) {
+          setLoading(false)
+          initializedRef.current = true
+        }
       }
     }
 
-    initializeAuth()
+    restoreSession()
 
-    // 2. Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (!isMounted) return
-      
-      const currentUser = session?.user ?? null
-      setUser(currentUser)
-      
-      if (currentUser) {
-        await fetchProfile(currentUser.id)
-      } else {
-        setProfile(null)
-        setLoading(false)
+    // 3. LISTEN FOR REAL AUTH CHANGES ONLY
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        if (!isMounted) return
+
+        // 🚨 CRITICAL FIX: ignore the INITIAL_SESSION event that fires on mount
+        // This is what was causing the "logout on refresh" race condition.
+        if (event === 'INITIAL_SESSION') return
+
+        // Ignore any events before our manual restore finishes
+        if (!initializedRef.current) return
+
+        const currentUser = session?.user ?? null
+
+        if (event === 'SIGNED_OUT') {
+          // Don't wipe local admin profile if local admin flag still exists
+          const localAdmin = localStorage.getItem('rb_local_admin')
+          if (!localAdmin) {
+            setUser(null)
+            setProfile(null)
+          }
+          return
+        }
+
+        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+          setUser(currentUser)
+          if (currentUser) {
+            await fetchProfile(currentUser.id)
+          }
+        }
       }
-    })
+    )
 
     return () => {
       isMounted = false
@@ -127,8 +154,8 @@ export const AuthProvider = ({ children }) => {
 
   const signIn = async ({ email, password }) => {
     const cleanIdentifier = (email || '').trim().toLowerCase()
-    
-    // Direct Admin Login (No Supabase required)
+
+    // Direct Admin Login (Local fallback)
     if ((cleanIdentifier === 'admin' || cleanIdentifier === 'admin@referralbridge.com') && password === 'admin123') {
       const mockAdminUser = { id: 'admin-master-id', email: 'admin@referralbridge.com' }
       const mockAdminProfile = {
@@ -140,10 +167,12 @@ export const AuthProvider = ({ children }) => {
         is_verified: true,
         created_at: new Date().toISOString()
       }
-      
+
       localStorage.setItem('rb_local_admin', JSON.stringify({ user: mockAdminUser, profile: mockAdminProfile }))
       setUser(mockAdminUser)
       setProfile(mockAdminProfile)
+      setLoading(false)
+      initializedRef.current = true
       return { user: mockAdminUser, profile: mockAdminProfile }
     }
 
@@ -159,7 +188,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('rb_local_admin')
     try {
       await supabase.auth.signOut()
-    } catch (e) {
+    } catch {
       // Ignore offline / unauthenticated signOut error
     }
     setUser(null)
